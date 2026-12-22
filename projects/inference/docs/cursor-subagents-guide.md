@@ -8,7 +8,9 @@ Build in November 2026; the project folder is still `.cursor/`.
 - `.cursor/skills/start-inference-lab/SKILL.md`
   The parent-session workflow, started with `/start-inference-lab`.
 - `.cursor/agents/optimizer.md`
-  Read-only speed candidate proposer.
+  Speed candidate proposer. Its instructions tell it not to edit files. It does
+  not set `readonly`, because Cursor can then refuse its hardware inspection
+  commands.
 - `.cursor/agents/benchmarker.md`
   Local benchmark runner and result recorder.
 

@@ -34,11 +34,14 @@ Then:
 4. For each approved experiment, create its worktree:
    `uv run scripts/opencode_worker.py create <experiment-id> --campaign "<campaign>" --hypothesis "<hypothesis>"`
    The new worktree is a checkout of the whole git repository, so the worker's
-   folder is the one inside `worktree_path` that contains `train.py`. Copy the
-   refreshed `train.py` from here into that folder.
+   folder is the one inside `worktree_path` that contains `train.py`. It starts
+   from the last commit, so copy the current master and its baseline from here:
+   `cp train.py train_orig.py <worker-folder>/`
+   `cp research/results.tsv <worker-folder>/research/`
+   `cp research/live/*.json <worker-folder>/research/live/`
 5. Start `experiment-worker` with its folder and the campaign, experiment id,
    worker id, hypothesis, parent master hash, and log path that the command
-   printed. Tell it that `train.py` is already refreshed. Never run more workers
+   printed. Tell it that the folder is already refreshed. Never run more workers
    at once than there are GPU slots.
 6. Ask `reporter` for HF Jobs and Trackio status while workers run.
 7. When a worker finishes with a valid metric, record the run from this folder,
@@ -48,6 +51,9 @@ Then:
    - Run `AUTOLAB_CAMPAIGN="<campaign>" AUTOLAB_EXPERIMENT_ID="<experiment-id>" AUTOLAB_WORKER_ID="<worker-id>" AUTOLAB_HYPOTHESIS="<hypothesis>" uv run scripts/submit_patch.py --comment "<hypothesis and val_bpb>" --job-id <hf-job-id> --log <log-path> --parent-hash <parent-master-hash>`
    - Run `uv run scripts/refresh_master.py --fetch-dag --force` to put the
      current master back in `train.py`.
+   - With several GPU slots, master can change while a worker runs. A winner
+     replaces the whole `train.py`, so queue any change it replaced again on top
+     of the new master.
 8. Pass the worker's final report and the recorded result to `memory-keeper`,
    which updates the notebook here.
 9. Check that the run is in `research/results.tsv`, or that it failed without a

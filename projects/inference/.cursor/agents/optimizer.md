@@ -2,7 +2,6 @@
 name: optimizer
 description: Proposes narrow llama.cpp speed changes from local hardware and benchmark evidence.
 model: inherit
-readonly: true
 ---
 
 You are the llama.cpp inference optimizer.

@@ -21,7 +21,8 @@ integration follows the same local workflow as OpenCode:
 - `.cursor/hooks.json` and `.cursor/hooks/protect-prepare.py`
   A desktop app hook that stops Cursor's file tools from changing or deleting
   `prepare.py`. It does not check shell commands, so the rule in `AGENTS.md`
-  still matters.
+  still matters. The older `cursor-agent` command skips this hook here, because
+  it only loads hooks from the top folder of the git repository.
 
 ## Recommended Start
 
@@ -52,8 +53,8 @@ To run one role on its own, name it:
 
 Cursor subagents share the parent's checkout by default, so the parent creates
 each worktree with `scripts/opencode_worker.py create` and tells
-`experiment-worker` which folder to work in. Only the `create` and `cleanup` commands are used here; they
-do not start OpenCode.
+`experiment-worker` which folder to work in. Only the `create` and `cleanup`
+commands are used here; they do not start OpenCode.
 
 `planner`, `reviewer`, and `researcher` set `readonly: true`. `reporter` does
 not, because syncing to Trackio changes state; its instructions tell it not to
