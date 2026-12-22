@@ -31,11 +31,15 @@ Then:
 2. Ask `planner` for up to the requested number of fresh, non-duplicate
    experiments. Use `researcher` when the queue needs paper-derived ideas.
 3. Ask `reviewer` to check each candidate for rule violations and duplicates.
-4. For each approved experiment, create its worktree:
+4. When a GPU slot is free for an approved experiment, create its worktree. Do
+   not create it earlier, or it will miss a new master:
    `uv run scripts/opencode_worker.py create <experiment-id> --campaign "<campaign>" --hypothesis "<hypothesis>"`
    The new worktree is a checkout of the whole git repository, so the worker's
-   folder is the one inside `worktree_path` that contains `train.py`. It starts
-   from the last commit, so copy the current master and its baseline from here:
+   folder is `<worktree_path>/projects/pre-training`. Do not use
+   `projects/post-training`, which has its own `train.py`. If this project is
+   its own repository, the worker's folder is `worktree_path` itself.
+   It starts from the last commit, so copy the current master and its baseline
+   from here:
    `cp train.py train_orig.py <worker-folder>/`
    `cp research/results.tsv <worker-folder>/research/`
    `cp research/live/*.json <worker-folder>/research/live/`
