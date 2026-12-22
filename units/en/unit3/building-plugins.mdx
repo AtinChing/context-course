@@ -1,6 +1,6 @@
 # Building Your Own Plugin
 
-Unit 2 produced a text-processor MCP server. In this lesson we package it as a **plugin**. For Claude Code and Codex that means a manifest plus bundled skills and MCP config; for OpenCode it means a plugin module written in TypeScript, with MCP configuration handled separately; for Pi it means a package declared in `package.json`, optionally paired with `pi-mcp-adapter` when you want MCP tools inside Pi.
+Unit 2 produced a text-processor MCP server. In this lesson we package it as a **plugin**. For Claude Code, Codex, and Cursor that means a manifest plus bundled skills and MCP config; for OpenCode it means a plugin module written in TypeScript, with MCP configuration handled separately; for Pi it means a package declared in `package.json`, optionally paired with `pi-mcp-adapter` when you want MCP tools inside Pi.
 
 ## Plugin Project Structure
 
@@ -20,19 +20,24 @@ touch skills/extract-keywords/SKILL.md
 touch skills/check-reading-level/SKILL.md
 ```
 
-Notice what's different from Unit 2: no server code here. For Claude Code and Codex, the plugin **references** the MCP server you already built and deployed. OpenCode's native plugin branch below adds behavior in code and can still point at the same server separately if you want both surfaces. The Pi branch below reuses the same `skills/` directory inside a Pi package, and can pair those skills with the `pi-mcp-adapter` setup from Unit 2 when you want MCP tools available in Pi.
+Notice what's different from Unit 2: no server code here. For Claude Code, Codex, and Cursor, the plugin **references** the MCP server you already built and deployed. OpenCode's native plugin branch below adds behavior in code and can still point at the same server separately if you want both surfaces. The Pi branch below reuses the same `skills/` directory inside a Pi package, and can pair those skills with the `pi-mcp-adapter` setup from Unit 2 when you want MCP tools available in Pi.
 
 ## Step 1: Write the Skills
 
-This step applies directly to **Claude Code**, **Codex**, and **Pi**, where the bundle can ship `skills/`. If you're following the OpenCode branch, skip ahead to Step 2: OpenCode plugins are code modules, not skill bundles.
+This step applies directly to **Claude Code**, **Codex**, **Pi**, and **Cursor**, where the bundle can ship `skills/`. If you're following the OpenCode branch, skip ahead to Step 2: OpenCode plugins are code modules, not skill bundles.
 
-Skills teach the agent *when* and *how* to use your MCP tools. Each skill wraps one of the tools from your text-processor server.
+Skills teach the agent *when* and *how* to use your MCP tools. Each skill wraps one of the tools from your text-processor server. As in Unit 1, each file starts with YAML frontmatter: agents read the `name` and `description` to decide when to load the skill.
 
 ### Skill 1: Analyze Text
 
 Create `skills/analyze-text/SKILL.md`:
 
 ```markdown
+---
+name: analyze-text
+description: Compute text statistics such as word, character, and sentence counts. Use when the user asks about text length, complexity, or readability metrics.
+---
+
 # Analyze Text
 
 Use the `analyze_text` tool from the text-processor MCP server to compute text statistics.
@@ -63,6 +68,11 @@ User: "How complex is this paragraph?"
 Create `skills/extract-keywords/SKILL.md`:
 
 ```markdown
+---
+name: extract-keywords
+description: Find the most important words in a text. Use when the user asks for keywords, key terms, or main topics.
+---
+
 # Extract Keywords
 
 Use the `extract_keywords` tool from the text-processor MCP server to find the most important words in text.
@@ -89,6 +99,11 @@ User: "What are the main topics in this article?"
 Create `skills/check-reading-level/SKILL.md`:
 
 ```markdown
+---
+name: check-reading-level
+description: Estimate how difficult a text is to read. Use when the user asks about reading level, grade level, or audience fit.
+---
+
 # Check Reading Level
 
 Use the `check_reading_level` tool from the text-processor MCP server to estimate text difficulty.
@@ -114,7 +129,7 @@ User: "Is this documentation appropriate for beginners?"
 
 ## Step 2: Create the Plugin Entry Point
 
-Claude Code and Codex use manifests to declare what the plugin provides. OpenCode uses a plugin module instead. Pi uses `package.json` plus optional `extensions/`. The entry point differs by platform.
+Claude Code, Codex, and Cursor use manifests to declare what the plugin provides. OpenCode uses a plugin module instead. Pi uses `package.json` plus optional `extensions/`. The entry point differs by platform.
 
 <hfoptions id="tool">
 <hfoption id="Claude Code">
@@ -310,11 +325,63 @@ export default function (pi: ExtensionAPI) {
 Pi loads the `skills/` directory directly from the package. If you want the Unit 2 MCP server available as tools inside Pi, pair this package with the `pi-mcp-adapter` setup from Unit 2.
 
 </hfoption>
+
+<hfoption id="Cursor (Grok Build)">
+
+Create the Cursor manifest directory:
+
+```bash
+mkdir -p .cursor-plugin
+```
+
+Create `.cursor-plugin/plugin.json`:
+
+```json
+{
+  "name": "text-processor-plugin",
+  "version": "1.0.0",
+  "description": "Text analysis skills powered by the text-processor MCP server",
+  "author": {
+    "name": "Your Name"
+  },
+  "mcpServers": "./.mcp.json"
+}
+```
+
+Cursor finds the `skills/` directory on its own. The `mcpServers` line is there because Cursor looks for `mcp.json` by default, and this plugin uses the same `.mcp.json` file as Claude Code and Codex.
+
+Create `.mcp.json` to point at your server. For the **local** server, use absolute paths. You will copy the plugin to another folder in Step 4, and the desktop app can't see the virtual environment you activated in your terminal, so point at that environment's own Python:
+
+```json
+{
+  "mcpServers": {
+    "text-processor": {
+      "command": "/absolute/path/to/text-processor-mcp/venv/bin/python",
+      "args": ["/absolute/path/to/text-processor-mcp/server.py"]
+    }
+  }
+}
+```
+
+Or for the **Spaces deployment**:
+
+```json
+{
+  "mcpServers": {
+    "text-processor": {
+      "url": "https://YOUR-USERNAME-text-processor-mcp.hf.space/gradio_api/mcp/"
+    }
+  }
+}
+```
+
+</hfoption>
+
 </hfoptions>
 
 ## Step 3: Create the Human-Facing README
 
-For all three platforms, keep human documentation in `README.md`. Claude Code and Codex use `plugin.json` for install metadata; OpenCode loads the plugin module directly, so the README is for developers rather than the runtime.
+On every platform, keep human documentation in `README.md`. Claude Code, Codex, and Cursor use `plugin.json` for install metadata; OpenCode loads the plugin module directly, so the README is for developers rather than the runtime.
 
 Create `README.md` at the plugin root:
 
@@ -329,11 +396,11 @@ Plugin examples for text-analysis workflows built from the Unit 2 server and the
 - **Extract Keywords** — Find the most frequent meaningful terms
 - **Check Reading Level** — Flesch-Kincaid grade level estimation
 
-## Claude Code and Codex
+## Claude Code, Codex, and Cursor
 
 The manifest-first versions bundle:
 - skills in `skills/`
-- plugin metadata in `.claude-plugin/plugin.json` or `.codex-plugin/plugin.json`
+- plugin metadata in `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, or `.cursor-plugin/plugin.json`
 - optional MCP config in `.mcp.json`
 
 ## OpenCode
@@ -401,8 +468,8 @@ After editing plugin files, use `/plugin` to disable and re-enable the plugin so
 Copy the plugin into your personal plugin directory:
 
 ```bash
-mkdir -p ~/.codex/plugins
-cp -R /absolute/path/to/text-processor-plugin ~/.codex/plugins/text-processor-plugin
+mkdir -p ~/.codex/plugins/text-processor-plugin
+cp -R /absolute/path/to/text-processor-plugin/. ~/.codex/plugins/text-processor-plugin/
 ```
 
 Add it to your personal marketplace at `~/.agents/plugins/marketplace.json`:
@@ -507,11 +574,38 @@ Analyze the complexity of this paragraph for me
 Use `/reload` after editing the package files or `.mcp.json` so Pi refreshes skills, extensions, and adapter state in the current session.
 
 </hfoption>
+
+<hfoption id="Cursor (Grok Build)">
+
+Copy the plugin into Cursor's folder for local plugins:
+
+```bash
+mkdir -p ~/.cursor/plugins/local/text-processor-plugin
+cp -R /absolute/path/to/text-processor-plugin/. ~/.cursor/plugins/local/text-processor-plugin/
+```
+
+Copy it rather than symlinking it: Cursor skips links that point outside this folder.
+
+Restart Cursor, or run **Developer: Reload Window** from the command palette. Then open **Customize** and confirm that the three skills and the `text-processor` server are listed.
+
+Test conversationally:
+
+```text
+Analyze the complexity of this paragraph for me
+```
+
+After editing the plugin, run the `cp` command again and reload the window.
+
+> [!NOTE]
+> On Cursor's Enterprise plan, local plugins are off until an admin allows them.
+
+</hfoption>
+
 </hfoptions>
 
 ## Complete Plugin Structure
 
-For Claude Code and Codex (assuming you use both), the final manifest-first plugin directory looks like:
+For Claude Code, Codex, and Cursor (assuming you use all three), the final manifest-first plugin directory looks like:
 
 ```
 text-processor-plugin/
@@ -519,7 +613,9 @@ text-processor-plugin/
 │   └── plugin.json                       # Claude Code manifest
 ├── .codex-plugin/
 │   └── plugin.json                       # Codex manifest
-├── .mcp.json                             # Shared MCP config for both
+├── .cursor-plugin/
+│   └── plugin.json                       # Cursor manifest
+├── .mcp.json                             # Shared MCP config
 ├── README.md                             # Documentation
 └── skills/
     ├── analyze-text/SKILL.md
@@ -536,7 +632,7 @@ For OpenCode, the plugin surface is separate:
 └── package.json          # optional
 ```
 
-Notice there's **no server code** in the manifest-first plugin. The MCP server lives separately — either running locally from Unit 2's `text-processor-mcp/` directory or deployed on Hugging Face Spaces. Claude Code and Codex point at that server through `.mcp.json`. OpenCode can point at it separately in `opencode.json`, but that MCP config is adjacent to the plugin rather than inside it.
+Notice there's **no server code** in the manifest-first plugin. The MCP server lives separately — either running locally from Unit 2's `text-processor-mcp/` directory or deployed on Hugging Face Spaces. Claude Code, Codex, and Cursor point at that server through `.mcp.json`. OpenCode can point at it separately in `opencode.json`, but that MCP config is adjacent to the plugin rather than inside it.
 
 This separation is a key design principle: **skills describe how to use tools, MCP servers provide the tools, and plugins package reusable agent behavior in the way each platform expects.**
 
@@ -546,6 +642,6 @@ When building plugins, write skill descriptions that explain *when* to use a too
 
 ## Key Takeaways
 
-Claude Code and Codex plugins are manifests that bundle skills and optional MCP or app config. OpenCode plugins are JS/TS modules; skills and MCP servers live beside them. In both worlds the MCP server from Unit 2 stays where it is — the plugin just references or complements it.
+Claude Code, Codex, and Cursor plugins are manifests that bundle skills and optional MCP or app config. OpenCode plugins are JS/TS modules; skills and MCP servers live beside them. In both worlds the MCP server from Unit 2 stays where it is — the plugin just references or complements it.
 
 Next, a quiz, then installing and using published plugins.

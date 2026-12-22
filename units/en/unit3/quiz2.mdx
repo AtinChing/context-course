@@ -15,13 +15,13 @@ Test your understanding of plugin development, distribution, and best practices.
       explain: "No. OpenCode plugins are JS/TS modules loaded from `.opencode/plugins/` or from package names in `opencode.json`."
     },
     {
-      text: "In Claude Code and Codex, plugin.json defines the plugin's identity and tells the agent where to find bundled components",
+      text: "In Claude Code, Codex, and Cursor, plugin.json defines the plugin's identity and tells the agent where to find bundled components",
       explain: "Correct! On manifest-first platforms, the manifest identifies the plugin and points to bundled components such as skills, MCP config, or app integrations.",
       correct: true
     },
     {
       text: "The plugin.json should be placed at the root of the plugin directory",
-      explain: "Not quite. It goes inside a platform-specific directory: .claude-plugin/plugin.json for Claude Code, .codex-plugin/plugin.json for Codex."
+      explain: "Not quite. It goes inside a platform-specific directory: .claude-plugin/plugin.json for Claude Code, .codex-plugin/plugin.json for Codex, .cursor-plugin/plugin.json for Cursor's own plugin format."
     }
   ]}
 />
@@ -31,13 +31,13 @@ Test your understanding of plugin development, distribution, and best practices.
 <Question
   choices={[
     {
-      text: "A directory with .claude-plugin/ or .codex-plugin/ manifest directory, skills/ folder, optional .mcp.json, and README",
-      explain: "Correct! That's the manifest-first structure used by Claude Code and Codex.",
+      text: "A directory with a .claude-plugin/, .codex-plugin/, or .cursor-plugin/ manifest directory, a skills/ folder, optional MCP config, and a README",
+      explain: "Correct! That's the manifest-first structure used by Claude Code, Codex, and Cursor.",
       correct: true
     },
     {
       text: "Just a skills/ folder with SKILL.md files — no manifest needed",
-      explain: "That's a skill library, not the documented manifest-first plugin structure used by Claude Code and Codex."
+      explain: "That's a skill library, not the documented manifest-first plugin structure used by Claude Code, Codex, and Cursor."
     },
     {
       text: "A single file named manifest.json containing everything",
@@ -45,7 +45,7 @@ Test your understanding of plugin development, distribution, and best practices.
     },
     {
       text: "A root manifest.json with an openapi.json spec defining all endpoints",
-      explain: "This is the legacy ChatGPT plugin format, not the current Codex or Claude Code plugin structure."
+      explain: "This is the legacy ChatGPT plugin format, not the plugin structure that Claude Code, Codex, or Cursor uses today."
     }
   ]}
 />
@@ -56,7 +56,7 @@ Test your understanding of plugin development, distribution, and best practices.
   choices={[
     {
       text: "Request only the permissions you actually need; document why each is needed; follow the principle of least privilege",
-      explain: "Correct! Minimal, documented permissions build user trust. Both platforms emphasize security-conscious plugin design.",
+      explain: "Correct! Minimal, documented permissions build user trust. Every platform emphasizes security-conscious plugin design.",
       correct: true
     },
     {
@@ -79,21 +79,21 @@ Test your understanding of plugin development, distribution, and best practices.
 <Question
   choices={[
     {
-      text: "Test with claude --plugin-dir for Claude Code; create a local marketplace.json entry for Codex",
-      explain: "Correct! Claude Code uses `--plugin-dir` for local development. Codex uses local marketplace entries for unpublished plugins.",
+      text: "Test with claude --plugin-dir for Claude Code; create a local marketplace.json entry for Codex; copy the plugin into ~/.cursor/plugins/local for Cursor",
+      explain: "Correct! Claude Code uses `--plugin-dir` for local development. Codex uses local marketplace entries for unpublished plugins. Cursor loads any plugin folder in `~/.cursor/plugins/local`.",
       correct: true
     },
     {
       text: "You must publish to the marketplace before you can test your plugin",
-      explain: "False. Both platforms support local development. Claude Code has --plugin-dir; Codex has local marketplace entries."
+      explain: "False. All three platforms support local development. Claude Code has --plugin-dir, Codex has local marketplace entries, and Cursor has a local plugins folder."
     },
     {
       text: "Run /plugin validate to check your plugin structure",
-      explain: "This isn't a standard command on either platform. Use --plugin-dir (Claude Code) or local marketplace (Codex) to test."
+      explain: "This doesn't test that the plugin works. Use --plugin-dir (Claude Code), a local marketplace (Codex), or the local plugins folder (Cursor)."
     },
     {
       text: "Testing isn't necessary; just publish and fix issues later",
-      explain: "Always test locally first. Both platforms provide local testing mechanisms before marketplace submission."
+      explain: "Always test locally first. Every platform provides local testing mechanisms before marketplace submission."
     }
   ]}
 />

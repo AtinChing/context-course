@@ -79,17 +79,19 @@ uv run scripts/print_opencode_kickoff.py
 
 ## Secondary Agents
 
-Native examples are also checked in for Claude Code, Codex, and Pi:
+Native examples are also checked in for Claude Code, Codex, Pi, and Cursor:
 
 - Claude Code: `claude --agent inference-lab`
 - Codex: `codex`
 - Pi: `pi`, then `/inference-lab "<owner/repo> or local endpoint on :8080" 3`
+- Cursor: open this folder, then `/start-inference-lab`
 
 Guide files:
 
 - `docs/claude-subagents-guide.md`
 - `docs/codex-subagents-guide.md`
 - `docs/pi-subagents-guide.md`
+- `docs/cursor-subagents-guide.md`
 
 ## Metrics
 

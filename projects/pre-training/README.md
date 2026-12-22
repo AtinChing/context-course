@@ -175,6 +175,8 @@ the repo scripts, HF Jobs, HF buckets, and the local results ledger.
   Optional secondary Claude Code-native integration.
 - [docs/codex-subagents-guide.md](docs/codex-subagents-guide.md)
   Optional secondary Codex-native integration.
+- [docs/cursor-subagents-guide.md](docs/cursor-subagents-guide.md)
+  Optional secondary Cursor-native integration.
 - [docs/script-reference.md](docs/script-reference.md)
   Direct script interfaces, if you need them.
 - [docs/getting-started.md](docs/getting-started.md)

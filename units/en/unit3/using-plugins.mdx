@@ -97,8 +97,8 @@ Search or browse, install the plugin, then start a new thread to use it.
 Copy the plugin into your personal plugin directory:
 
 ```bash
-mkdir -p ~/.codex/plugins
-cp -R /local/path/to/text-processor-plugin ~/.codex/plugins/text-processor-plugin
+mkdir -p ~/.codex/plugins/text-processor-plugin
+cp -R /local/path/to/text-processor-plugin/. ~/.codex/plugins/text-processor-plugin/
 ```
 
 Then edit or create `~/.agents/plugins/marketplace.json`:
@@ -322,6 +322,56 @@ pi remove /local/path/to/text-processor-plugin
 Use `/reload` inside Pi after editing local package files or `.mcp.json`.
 
 </hfoption>
+
+<hfoption id="Cursor (Grok Build)">
+
+### Installing Plugins in Cursor
+
+Cursor installs plugins from its marketplace or from a local folder. You manage both on the **Customize** page in the sidebar.
+
+#### From the marketplace
+
+1. Open **Customize** and search for a plugin, or browse [cursor.com/marketplace](https://cursor.com/marketplace).
+2. Select **Install**.
+3. Choose whether to install it for this project or for all your projects.
+
+Hugging Face publishes a plugin there: [cursor.com/marketplace/huggingface](https://cursor.com/marketplace/huggingface).
+
+#### From a local directory
+
+Copy the plugin into Cursor's folder for local plugins, then restart Cursor or run **Developer: Reload Window**:
+
+```bash
+mkdir -p ~/.cursor/plugins/local/text-processor-plugin
+cp -R /local/path/to/text-processor-plugin/. ~/.cursor/plugins/local/text-processor-plugin/
+```
+
+Cursor reads `.cursor-plugin/plugin.json`, loads skills from `skills/`, and starts the MCP servers the plugin declares.
+
+#### In the terminal app
+
+The `grok` terminal app keeps its own plugins in `.grok/plugins/` and `~/.grok/plugins/`, and does not read `~/.cursor/plugins/local/`. Manage them with:
+
+```bash
+grok plugin install /local/path/to/text-processor-plugin
+grok plugin list
+```
+
+### Using Plugin Skills
+
+Ask naturally, or type `/` and pick the skill:
+
+```text
+What's the reading level of this README?
+/check-reading-level What's the reading level of this README?
+```
+
+### Managing Installed Plugins
+
+Use **Customize** to see what a plugin added and to switch it on or off. To remove a local plugin, delete its folder from `~/.cursor/plugins/local/` and reload the window.
+
+</hfoption>
+
 </hfoptions>
 
 ## Common Plugin Tasks
@@ -377,6 +427,54 @@ export HF_TOKEN="hf_xxxxx"
 Pi reads shell environment variables directly, and `pi-mcp-adapter` can interpolate them from `.mcp.json` server entries.
 
 </hfoption>
+
+<hfoption id="Cursor (Grok Build)">
+
+Add the variable to your shell profile, such as `~/.zshrc` or `~/.bashrc`. The desktop app does not see variables you export in a single terminal window:
+
+```bash
+export HF_TOKEN="hf_xxxxx"
+```
+
+Then refer to it from `.cursor/mcp.json` instead of pasting the value:
+
+```json
+{
+  "mcpServers": {
+    "my-api": {
+      "url": "https://api.example.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:HF_TOKEN}"
+      }
+    }
+  }
+}
+```
+
+Restart Cursor after changing a variable so it picks up the new value.
+
+That covers servers you add to a project yourself. A server **inside a plugin** uses plugin variables instead. Write `${HF_TOKEN}` in the plugin's MCP config, without `env:`, and declare the name in `.cursor-plugin/plugin.json`:
+
+```json
+{
+  "name": "my-plugin",
+  "variables": {
+    "type": "object",
+    "properties": {
+      "HF_TOKEN": {
+        "type": "string",
+        "title": "Hugging Face token"
+      }
+    },
+    "required": ["HF_TOKEN"]
+  }
+}
+```
+
+The value is set in the Cursor dashboard, under **Plugins → Configure**, so it never goes into the plugin's files. On a team, an admin sets it.
+
+</hfoption>
+
 </hfoptions>
 
 ### Troubleshooting Plugin Issues
@@ -450,6 +548,19 @@ pi list
 Use `/reload` after fixing the local files so Pi refreshes the package in the current session.
 
 </hfoption>
+
+<hfoption id="Cursor (Grok Build)">
+
+Check that the plugin is in the local plugins folder and has a valid manifest:
+
+```bash
+cat ~/.cursor/plugins/local/my-plugin/.cursor-plugin/plugin.json
+```
+
+Make sure it is a real folder, not a symlink to somewhere else, then run **Developer: Reload Window** and look for it in **Customize**.
+
+</hfoption>
+
 </hfoptions>
 
 **Bundled or adjacent MCP server not starting?**
@@ -505,10 +616,25 @@ Inside Pi, use:
 Check that `pi-mcp-adapter` is installed and the server entry uses a valid `command`/`args` or `url`.
 
 </hfoption>
+
+<hfoption id="Cursor (Grok Build)">
+
+Check the file name first. Cursor looks for `mcp.json` at the plugin root. If your plugin uses `.mcp.json`, the manifest must say so:
+
+```json
+{
+  "mcpServers": "./.mcp.json"
+}
+```
+
+Then open the **Output** panel and choose **MCP Logs** to see why the server failed. A server from a plugin is listed as `plugin-<plugin-name>-<server-name>`, for example `plugin-text-processor-plugin-text-processor`.
+
+</hfoption>
+
 </hfoptions>
 
 ## Key Takeaways
 
-In Claude Code, use `/plugin marketplace add` and `/plugin install`, with `/plugin` as the browser. In Codex, use `/plugins` plus repo or personal marketplace files, and restart after changes. In OpenCode, native plugins are JS/TS modules in `.opencode/plugins/` or npm packages listed in `opencode.json`; skills and MCP servers remain separate extension points. In Pi, install packages with `pi install`, keep plugin-equivalent resources in `package.json` plus `skills/` or `extensions/`, and pair them with `pi-mcp-adapter` when you need MCP tools.
+In Claude Code, use `/plugin marketplace add` and `/plugin install`, with `/plugin` as the browser. In Codex, use `/plugins` plus repo or personal marketplace files, and restart after changes. In OpenCode, native plugins are JS/TS modules in `.opencode/plugins/` or npm packages listed in `opencode.json`; skills and MCP servers remain separate extension points. In Pi, install packages with `pi install`, keep plugin-equivalent resources in `package.json` plus `skills/` or `extensions/`, and pair them with `pi-mcp-adapter` when you need MCP tools. In Cursor, install from the **Customize** page, or copy a local plugin into `~/.cursor/plugins/local/` and reload the window.
 
 Next up: a quiz on plugin distribution and best practices.

@@ -466,6 +466,7 @@ For local iteration, symlink the skill into your agent's skills directory so edi
 # Create a test project
 mkdir my_project
 cd my_project
+cp -R /absolute/path/to/hf-dataset-validation/test_data .
 
 # Symlink the skill into the project's skills directory
 mkdir -p .claude/skills
@@ -485,6 +486,7 @@ claude
 # Create a test project
 mkdir my_project
 cd my_project
+cp -R /absolute/path/to/hf-dataset-validation/test_data .
 
 # Symlink the skill into the repo-scoped skills directory
 mkdir -p .agents/skills
@@ -504,6 +506,7 @@ codex
 # Create a test project
 mkdir my_project
 cd my_project
+cp -R /absolute/path/to/hf-dataset-validation/test_data .
 
 # Symlink the skill into the project-local skills directory
 mkdir -p .opencode/skills
@@ -523,6 +526,7 @@ opencode
 # Create a test project
 mkdir my_project
 cd my_project
+cp -R /absolute/path/to/hf-dataset-validation/test_data .
 
 # Symlink the skill into the project-local Pi skills directory
 mkdir -p .pi/skills
@@ -536,6 +540,27 @@ pi
 ```
 
 </hfoption>
+
+<hfoption id="Cursor (Grok Build)">
+
+```bash
+# Create a test project
+mkdir my_project
+cd my_project
+cp -R /absolute/path/to/hf-dataset-validation/test_data .
+
+# Symlink the skill into the project's skills directory
+mkdir -p .cursor/skills
+ln -s /absolute/path/to/hf-dataset-validation .cursor/skills/hf-dataset-validation
+
+# Open this folder in the Cursor desktop app, then ask:
+# "Validate my dataset at test_data/sample.csv"
+```
+
+For the `grok` terminal app, make the link in `.grok/skills/` instead, then run `grok`.
+
+</hfoption>
+
 </hfoptions>
 
 Your agent should:
@@ -555,7 +580,7 @@ Prompt 2: "Can you check whether this CSV is ready to share?"
 
 If Prompt 1 works but Prompt 2 does not, your `description` is still too narrow. Tighten it until both prompts activate the skill.
 
-This is the point where Codex's `$skill-creator` is useful: give it the skill plus a missed prompt and have it rewrite only the triggering description. On Claude Code and OpenCode, do the same revision loop manually by editing the frontmatter, then test again in the same project.
+This is the point where Codex's `$skill-creator` is useful: give it the skill plus a missed prompt and have it rewrite only the triggering description. On Claude Code, OpenCode, and Cursor, do the same revision loop manually by editing the frontmatter, then test again in the same project.
 
 ## Next Steps
 

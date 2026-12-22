@@ -45,6 +45,7 @@ keeping benchmark comparisons reproducible.
 - Claude Code assets live in `CLAUDE.md` and `.claude/`.
 - Codex assets live in `.codex/`.
 - Pi assets live in `.pi/`.
+- Cursor assets live in `.cursor/`.
 
 All integrations use the same local skill, scripts, and result ledger. Do not
 create integration-specific benchmark ledgers.

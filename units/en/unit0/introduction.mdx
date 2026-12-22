@@ -6,7 +6,7 @@ This course is about **context engineering** for AI code agents: structuring kno
 
 ## The Key Skill for Code Agents
 
-Claude Code, Codex, and OpenCode all share the same constraint: an agent is only as good as the context it has. Good context means fewer wrong turns, cleaner diffs, and less rework.
+Claude Code, Codex, OpenCode, Pi, and Cursor all share the same constraint: an agent is only as good as the context it has. Good context means fewer wrong turns, cleaner diffs, and less rework.
 
 Across six units you'll build portable skills, wire up tools through the Model Context Protocol (MCP), package those pieces into plugins, coordinate sub-agents for larger tasks, and study how a minimal agent loop actually works under the hood.
 
@@ -33,7 +33,7 @@ Before starting, you should be comfortable with Python basics (variables, functi
 This course works with multiple code agents. Choose at least one to follow along:
 
 > [!NOTE]
-> This edition of the course uses Claude Code, Codex, and OpenCode as the reference agents throughout. If you're using Cursor or GitHub Copilot, the same ideas still apply, but their MCP and extension UX differs enough that they are not covered step-by-step here.
+> This edition of the course uses Claude Code, Codex, OpenCode, Pi, and Cursor as the reference agents. If you're using GitHub Copilot, the same ideas still apply, but its MCP and extension UX differs enough that it is not covered step-by-step here.
 
 <hfoptions id="tool">
 
@@ -88,6 +88,24 @@ npm install -g @mariozechner/pi-coding-agent
 ```
 
 **Getting started**: Run `pi` in any project directory. Authenticate with `/login` to use a subscription-backed provider, or export an API key such as `ANTHROPIC_API_KEY` before launch.
+
+</hfoption>
+
+<hfoption id="Cursor (Grok Build)">
+
+Cursor is a code editor with a built-in agent. In November 2026 it was renamed **Grok Build**, so you will meet both names: the app and its documentation say Grok Build, while the `.cursor/` folders and the download page still say Cursor. This course says Cursor.
+
+**Desktop app**: Download it from [cursor.com/download](https://cursor.com/download).
+
+**Terminal app**: On macOS or Linux, install the `grok` command:
+
+```bash
+curl -fsSL https://x.ai/cli/unified/install.sh | bash
+```
+
+**Getting started**: Open a project folder in the desktop app and sign in, or run `grok` in any project directory. In the desktop app, the **Customize** page in the sidebar is where you see and switch on skills, MCP servers, plugins, subagents, and hooks.
+
+The Cursor tabs in this course are written for the desktop app and its `.cursor/` folder. The `grok` terminal app reads many of the same files, and the tabs point out the main differences. Hooks are the biggest one: the Unit 5 examples don't work in `grok`. If you already use the older `cursor-agent` command, it reads `.cursor/` too.
 
 </hfoption>
 

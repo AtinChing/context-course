@@ -307,10 +307,28 @@ Open `pi` and use `/mcp tools` to confirm the adapter can see the Gradio-generat
 
 </hfoption>
 
+<hfoption id="Cursor (Grok Build)">
+
+Add the Space endpoint to `.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "my-tools": {
+      "url": "https://yourname-space-name.hf.space/gradio_api/mcp/"
+    }
+  }
+}
+```
+
+Restart Cursor, then open **Customize** in the sidebar to confirm that it can see the Gradio-generated tools.
+
+</hfoption>
+
 </hfoptions>
 
 > [!TIP]
-> Your Space's MCP endpoint uses Streamable HTTP transport. Configuration changes take effect immediately without agent restarts.
+> Your Space's MCP endpoint uses Streamable HTTP transport. When you update the Space, its URL stays the same, so your agent's config doesn't need to change.
 
 ## Function Signature Best Practices
 

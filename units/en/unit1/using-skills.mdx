@@ -60,6 +60,21 @@ Pi scans the Pi-specific paths plus the shared `.agents/skills/` tree, so the sa
 
 </hfoption>
 
+<hfoption id="Cursor (Grok Build)">
+
+| Scope | Path |
+|-------|------|
+| Project | `.cursor/skills/<name>/SKILL.md` |
+| Shared repo tree | `.agents/skills/<name>/SKILL.md` |
+| User | `~/.cursor/skills/<name>/SKILL.md` |
+| Shared user | `~/.agents/skills/<name>/SKILL.md` |
+
+Cursor also loads skills from `.claude/skills/` and `.codex/skills/`, so skills you already wrote for those agents work without copying them. The `name` in the frontmatter must match the folder name.
+
+The `grok` terminal app has its own folders, `.grok/skills/` and `~/.grok/skills/`. To use one copy of a skill in both apps, put it in `~/.agents/skills/`, which both of them read.
+
+</hfoption>
+
 </hfoptions>
 
 ## Installing a Skill
@@ -153,6 +168,25 @@ For one-off testing, you can also load a skill explicitly with `pi --skill /abso
 
 </hfoption>
 
+<hfoption id="Cursor (Grok Build)">
+
+Cursor reads the shared `.agents/skills/` folder that `hf skills add` creates, so the same command works here:
+
+```bash
+# Creates .agents/skills/hf-cli/SKILL.md
+hf skills add
+```
+
+Open **Customize** in the sidebar and look under **Skills** to confirm that `hf-cli` is listed.
+
+If you use the `grok` terminal app, install at user level instead, because `~/.agents/skills/` is the shared folder it looks in:
+
+```bash
+hf skills add --global
+```
+
+</hfoption>
+
 </hfoptions>
 
 ## Invoking Skills
@@ -199,6 +233,18 @@ Upload my model to the Hub
 
 # Explicit — force the skill
 /skill:hf-cli Upload my model to the Hub
+```
+
+</hfoption>
+
+<hfoption id="Cursor (Grok Build)">
+
+```text
+# Implicit — Cursor matches your request to the skill description
+Upload my model to the Hub
+
+# Explicit — type / and pick the skill
+/hf-cli Upload my model to the Hub
 ```
 
 </hfoption>
@@ -269,6 +315,17 @@ ls .agents/skills/hf-cli/SKILL.md
 ```
 
 Pi loads either path, plus the user-level directories under `~/.pi/agent/skills/` and `~/.agents/skills/`.
+
+</hfoption>
+
+<hfoption id="Cursor (Grok Build)">
+
+```bash
+ls .cursor/skills/hf-cli/SKILL.md
+ls .agents/skills/hf-cli/SKILL.md
+```
+
+Cursor loads either path, plus the user-level folders under `~/.cursor/skills/` and `~/.agents/skills/`. If the file is there but the skill is missing from **Customize → Skills**, check that the frontmatter has both `name` and `description`, and that `name` matches the folder name.
 
 </hfoption>
 

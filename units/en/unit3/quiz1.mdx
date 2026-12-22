@@ -15,8 +15,8 @@ Test your understanding of plugins, their anatomy, and how they differ across pl
       explain: "That's an MCP server. Plugins are a broader extension surface than MCP alone."
     },
     {
-      text: "A plugin is a reusable extension surface; Claude Code and Codex use plugin bundles, while OpenCode plugins are code modules loaded from files or npm",
-      explain: "Correct! The exact shape depends on the platform. Claude Code and Codex are manifest-first, while OpenCode plugins are code-first.",
+      text: "A plugin is a reusable extension surface; Claude Code, Codex, and Cursor use plugin bundles, while OpenCode plugins are code modules loaded from files or npm",
+      explain: "Correct! The exact shape depends on the platform. Claude Code, Codex, and Cursor are manifest-first, while OpenCode plugins are code-first.",
       correct: true
     },
     {
@@ -31,7 +31,7 @@ Test your understanding of plugins, their anatomy, and how they differ across pl
 <Question
   choices={[
     {
-      text: "For Claude Code and Codex, plugin.json tells the agent the plugin's identity and where to find bundled components",
+      text: "For Claude Code, Codex, and Cursor, plugin.json tells the agent the plugin's identity and where to find bundled components",
       explain: "Correct! On manifest-first platforms, plugin.json identifies the plugin and points to skills, MCP config, or app integrations. OpenCode does not use this manifest model.",
       correct: true
     },
@@ -104,7 +104,7 @@ Test your understanding of plugins, their anatomy, and how they differ across pl
   choices={[
     {
       text: "The plugin manifest directory is always named .claude-plugin/ regardless of platform",
-      explain: "False. Claude Code uses .claude-plugin/, Codex uses .codex-plugin/. Each platform has its own directory name."
+      explain: "False. Claude Code uses .claude-plugin/, Codex uses .codex-plugin/, and Cursor uses .cursor-plugin/. Each platform has its own directory name."
     },
     {
       text: "Codex plugins can reference MCP servers and app integrations via paths in plugin.json",
@@ -131,7 +131,7 @@ If you got 4-5 correct, you have a solid grasp of plugin anatomy. If you missed 
 ## Key Takeaways
 
 - Plugins are a packaging surface, not the same thing as a skill or an MCP server
-- Claude Code and Codex use manifest-first plugins, while OpenCode uses code-first modules
+- Claude Code, Codex, and Cursor use manifest-first plugins, while OpenCode uses code-first modules
 - On manifest-first platforms, `plugin.json` tells the agent where bundled components live
 
 ## Next Steps

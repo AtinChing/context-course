@@ -2,7 +2,7 @@
 
 If you like the course, **don't hesitate to ⭐ star this repository**. This helps us to make the course more visible.
 
-The Context Course teaches you **context engineering for code agents** — the skill of giving agents the right knowledge, tools, and structure to do their best work. Whether you're using Claude Code, Codex, or open source agents, this course will help you get dramatically more out of them.
+The Context Course teaches you **context engineering for code agents** — the skill of giving agents the right knowledge, tools, and structure to do their best work. Whether you're using Claude Code, Codex, Cursor, or open source agents, this course will help you get dramatically more out of them.
 
 The course covers the full context engineering stack: **skills, MCP, plugins, subagents**, and even building your own agent from scratch.
 
@@ -22,17 +22,19 @@ Sign up here (it's free) 👉 [Follow the Context Course org on Hugging Face](ht
 
 * Basic familiarity with Python and the command line
 * A Hugging Face account ([hf.co/join](https://hf.co/join))
-* Access to a code agent: Claude Code, Codex, or an open source alternative
+* Access to a code agent: Claude Code, Codex, Cursor, or an open source alternative
 
 ## Reference Agents
 
-This edition keeps the examples consistent by following three reference agents end-to-end:
+This edition keeps the examples consistent by following the same reference agents throughout:
 
 * **Claude Code** — `claude` in your terminal
 * **Codex** — `codex` CLI from OpenAI
 * **OpenCode** — `opencode` from opencode.ai
+* **Pi** — `pi` in your terminal
+* **Cursor** — the desktop app, renamed **Grok Build** in November 2026
 
-If you use Cursor or GitHub Copilot, the concepts in the course still transfer, but their MCP and extension workflows are not covered step-by-step in this edition.
+If you use GitHub Copilot, the concepts in the course still transfer, but its MCP and extension workflows are not covered step-by-step in this edition.
 
 ## Quick Start
 

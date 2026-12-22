@@ -1,6 +1,6 @@
 # Using Subagents
 
-The approach differs between Claude Code, Codex, and Pi, but the core idea is the same: a parent agent delegates a scoped task to a child, often in parallel.
+The approach differs between Claude Code, Codex, Pi, and Cursor, but the core idea is the same: a parent agent delegates a scoped task to a child, often in parallel.
 
 ![Fan-out fan-in pattern where a parent agent spawns parallel subagents](https://huggingface.co/datasets/mcp-course/images/resolve/main/unit4/fan-out-fan-in.svg)
 
@@ -454,6 +454,86 @@ The extension delegates each subtask to a separate `pi` process with its own con
 Keep agents in `.pi/agents/`, use read-only tool lists for reviewer agents, and rely on prompt templates or explicit requests for orchestration. Because this is extension-driven rather than built in, the exact workflow is yours to tune.
 
 </hfoption>
+
+<hfoption id="Cursor (Grok Build)">
+
+### Conversational Invocation
+
+Cursor starts subagents on its own when a task suits them, and you can also ask for them:
+
+```text
+I need to compare 5 ML frameworks. Use subagents to research each one in parallel,
+then combine the findings into one comparison table.
+```
+
+Each subagent works in its own context window and returns only its result to the main agent.
+
+### Built-in Subagents
+
+The desktop app ships with two, and uses them without any setup:
+
+- **Explore** — Searches the codebase with a faster model, so the search output stays out of your main context
+- **Browser** — Controls a browser and returns only the relevant results
+
+### Custom Subagents
+
+Define your own in `.cursor/agents/*.md` (project) or `~/.cursor/agents/*.md` (user) with YAML frontmatter:
+
+```markdown
+---
+name: security-reviewer
+description: Security-focused code reviewer. Use when code touches auth, payments, or user data.
+model: inherit
+readonly: true
+---
+You are a security expert. Review code for vulnerabilities.
+Report each finding with its file, line, and severity.
+```
+
+| Field | Default | Purpose |
+|-------|---------|---------|
+| `name` | the filename | Identifier, in lowercase with hyphens |
+| `description` | none | Tells the main agent when to delegate to this subagent |
+| `model` | `inherit` | `inherit` uses the main agent's model, or give a specific model ID |
+| `readonly` | `false` | `true` blocks file edits and shell commands that change state |
+| `is_background` | `false` | `true` lets the main agent keep working while this one runs |
+
+Unlike Claude Code, there is no `tools` list. A subagent gets the main agent's tools, including MCP tools, and `readonly` is how you restrict it.
+
+Invoke one by name with `/`, or mention it in a sentence:
+
+```text
+/security-reviewer check the payment module
+Have the security-reviewer subagent check the payment module.
+```
+
+Cursor also loads agents from `.claude/agents/`, so you can reuse ones you already have. If the same name exists in both places, the `.cursor/` version wins. The `grok` terminal app reads `.cursor/agents/` as well, and has its own folder, `.grok/agents/`.
+
+### Policies in AGENTS.md
+
+Put standing rules about delegation in `AGENTS.md` at the project root:
+
+```markdown
+# Project Guidelines
+
+- For changes under auth/ or payments/, use the security-reviewer subagent before committing.
+- For research across 10+ files, use a separate subagent for each subsystem.
+```
+
+### Parallel Edits
+
+Subagents share your working folder by default, so two that edit the same file can overwrite each other. Ask for separate copies when several of them will write code:
+
+```text
+Use subagents to fix these five flaky tests, each in its own worktree.
+```
+
+### Best Practices in Cursor
+
+Write a specific `description`, since that is what the main agent reads when it decides to delegate. Set `readonly: true` on reviewers. Commit `.cursor/agents/` so your team shares the same specialists, and start with two or three rather than a long list of general helpers.
+
+</hfoption>
+
 </hfoptions>
 
 ## Worktree Isolation (Claude Code)
@@ -556,10 +636,28 @@ Run both in parallel, then summarize the risks and concrete fixes.
 With the official example extension, this is usually modeled as parallel tasks that each target a named agent from `.pi/agents/`.
 
 </hfoption>
+
+<hfoption id="Cursor (Grok Build)">
+
+With a read-only `security-reviewer` and `performance-reviewer` in `.cursor/agents/`:
+
+```text
+Review the payment system with two subagents running in parallel.
+
+/security-reviewer Find SQL injection, token leakage, privilege escalation, and unsafe secrets handling.
+/performance-reviewer Find slow queries, N+1 patterns, and missing caches.
+
+Wait for both, then combine their findings into one report with risks and fixes.
+```
+
+The two subagents run at the same time in separate context windows. Neither can edit files because both set `readonly: true`, and the main agent writes the final report.
+
+</hfoption>
+
 </hfoptions>
 
 ## Key Takeaways
 
-In Claude Code, use conversational invocation, custom agents in `.claude/agents/`, CLAUDE.md policies, and background execution with Ctrl+B. In Codex, request subagents in natural language with three built-in types (default, worker, explorer), define custom TOML agents, monitor with `/agent`, and use CSV batch jobs for parallel work. In Pi, install a subagent extension, define agents in `.pi/agents/`, and drive orchestration through prompt templates or explicit requests. All three approaches help when you have many files, several independent tasks, or need a fresh perspective. For parallel file edits, isolate work with git worktrees.
+In Claude Code, use conversational invocation, custom agents in `.claude/agents/`, CLAUDE.md policies, and background execution with Ctrl+B. In Codex, request subagents in natural language with three built-in types (default, worker, explorer), define custom TOML agents, monitor with `/agent`, and use CSV batch jobs for parallel work. In Pi, install a subagent extension, define agents in `.pi/agents/`, and drive orchestration through prompt templates or explicit requests. In Cursor, ask in plain language or type `/name`, and define subagents in `.cursor/agents/` with `readonly: true` for reviewers. All of these approaches help when you have many files, several independent tasks, or need a fresh perspective. For parallel file edits, isolate work with git worktrees.
 
 Next, a hands-on multi-agent workflow.

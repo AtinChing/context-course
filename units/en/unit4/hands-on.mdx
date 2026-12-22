@@ -48,11 +48,26 @@ touch AGENTS.md
 Use the official Pi subagent example (or your own equivalent package) to populate `.pi/extensions/subagent/` before you start Pi.
 
 </hfoption>
+
+<hfoption id="Cursor (Grok Build)">
+
+```bash
+mkdir code-quality-pipeline
+cd code-quality-pipeline
+
+# Create files
+mkdir -p .cursor/agents
+touch main.py
+touch AGENTS.md
+```
+
+</hfoption>
+
 </hfoptions>
 
 ## Step 1: Define Custom Agents
 
-The workflow is the same on both platforms: define a narrow researcher, a writer, and two read-only reviewers. The file format differs.
+The workflow is the same on every platform: define a narrow researcher, a writer, and two read-only reviewers. The file format differs.
 
 <hfoptions id="tool">
 <hfoption id="Claude Code">
@@ -252,6 +267,80 @@ Be specific with numbers and concrete suggestions.
 ```
 
 </hfoption>
+
+<hfoption id="Cursor (Grok Build)">
+
+Create `.cursor/agents/researcher.md`:
+
+```markdown
+---
+name: researcher
+description: Explores the codebase and documents its architecture. Use before implementing a feature.
+readonly: true
+---
+You are an architecture researcher. Your job is to:
+1. Explore the codebase structure
+2. Identify key modules, dependencies, and patterns
+3. Document the architecture clearly
+4. Note areas for improvement
+
+Be thorough. Read 10+ files to build a complete picture.
+```
+
+Create `.cursor/agents/implementer.md`:
+
+```markdown
+---
+name: implementer
+description: Writes code from a specification and research notes.
+---
+You are a skilled developer. Your job is to:
+1. Read the specification and architecture docs
+2. Write clean, well-tested code
+3. Follow existing patterns and conventions
+4. Document your changes
+
+Focus on correctness and maintainability.
+```
+
+Create `.cursor/agents/security-reviewer.md`:
+
+```markdown
+---
+name: security-reviewer
+description: Reviews code for vulnerabilities. Use before merging.
+readonly: true
+---
+You are a security expert. Your job is to:
+1. Review code for security vulnerabilities
+2. Check for data leakage, injection attacks, and unsafe secrets handling
+3. Recommend fixes
+4. Assess overall security posture
+
+Be thorough. This code might be production-critical.
+```
+
+Create `.cursor/agents/performance-reviewer.md`:
+
+```markdown
+---
+name: performance-reviewer
+description: Reviews code for performance issues. Use before merging.
+readonly: true
+---
+You are a performance specialist. Your job is to:
+1. Identify performance bottlenecks
+2. Suggest optimizations
+3. Calculate impact
+4. Recommend best practices
+
+Be specific with numbers and concrete suggestions.
+```
+
+`readonly: true` stops the researcher and the two reviewers from editing files. Only the implementer can write.
+
+</hfoption>
+
 </hfoptions>
 
 ## Step 2: Define Project Policies
@@ -343,6 +432,24 @@ For feature work, prefer a research -> implement -> verify flow.
 If you use the official subagent example, you can also add project-local prompt templates under `.pi/prompts/` for common flows such as `research -> implement -> review`.
 
 </hfoption>
+
+<hfoption id="Cursor (Grok Build)">
+
+Create `AGENTS.md`:
+
+```markdown
+# Code Quality Pipeline
+
+For feature work, prefer a research -> implement -> verify flow.
+
+- Start by using the `researcher` subagent to map the affected code paths and document current patterns.
+- Then hand the findings to the `implementer` subagent so one agent owns the change.
+- Before merge, run `security-reviewer` and `performance-reviewer` in parallel and wait for both.
+- Keep review agents read-only and report findings before committing.
+```
+
+</hfoption>
+
 </hfoptions>
 
 ## Step 3: Using the Pipeline
@@ -394,6 +501,19 @@ Finally, run `security-reviewer` and `performance-reviewer` in parallel, wait fo
 ```
 
 </hfoption>
+
+<hfoption id="Cursor (Grok Build)">
+
+```
+I want to add OAuth2 authentication.
+
+First use /researcher to map our current auth system across 15+ files.
+Then use /implementer to add the OAuth2 integration based on those findings.
+Finally, run /security-reviewer and /performance-reviewer in parallel, wait for both, and summarize the risks before we merge.
+```
+
+</hfoption>
+
 </hfoptions>
 
 Typical result:
@@ -553,6 +673,28 @@ export default function (pi: ExtensionAPI) {
 ```
 
 </hfoption>
+
+<hfoption id="Cursor (Grok Build)">
+
+Use `AGENTS.md` for delegation guidance. If you also want automated checks, use `.cursor/hooks.json` to run a test or lint command after each edit. This one checks `main.py` for syntax errors:
+
+```json
+{
+  "version": 1,
+  "hooks": {
+    "afterFileEdit": [
+      {
+        "command": "python3 -m py_compile main.py"
+      }
+    ]
+  }
+}
+```
+
+Project hooks run from the project root, so paths are relative to it.
+
+</hfoption>
+
 </hfoptions>
 
 ## Example Results
@@ -592,6 +734,6 @@ This project demonstrates clear stage separation (research, implement, verify), 
 
 ## Key Takeaways
 
-A researcher agent explores and documents, an implementer writes code, and security and performance reviewers sign off in parallel. Define the specialists in `.claude/agents/*.md`, `.codex/agents/*.toml`, or `.pi/agents/*.md`, and keep the workflow in `CLAUDE.md` or `AGENTS.md`. Hooks, extensions, and runtime settings are for automation around the workflow, not for driving subagent orchestration.
+A researcher agent explores and documents, an implementer writes code, and security and performance reviewers sign off in parallel. Define the specialists in `.claude/agents/*.md`, `.codex/agents/*.toml`, `.pi/agents/*.md`, or `.cursor/agents/*.md`, and keep the workflow in `CLAUDE.md` or `AGENTS.md`. Hooks, extensions, and runtime settings are for automation around the workflow, not for driving subagent orchestration.
 
 Next, the unit 4 quizzes.

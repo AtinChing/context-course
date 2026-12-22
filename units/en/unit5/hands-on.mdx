@@ -1,6 +1,6 @@
 # Hands-On: Build an Agent Activity Dashboard with Gradio
 
-This project wires the hooks you configured in the previous lesson into a live dashboard. The dashboard is a Gradio app that accepts hook events over HTTP, shows the most recent calls in a table, and plots tool usage over time. It works against Claude Code, Codex, OpenCode, and Pi — with the same agent doing the work, you see what actually happens under the hood.
+This project wires the hooks you configured in the previous lesson into a live dashboard. The dashboard is a Gradio app that accepts hook events over HTTP, shows the most recent calls in a table, and plots tool usage over time. It works against Claude Code, Codex, OpenCode, Pi, and Cursor — with the same agent doing the work, you see what actually happens under the hood.
 
 ## What You'll Build
 
@@ -59,7 +59,7 @@ def _truncate(value: Any, n: int) -> str:
 
 
 def _normalize(body: dict[str, Any], headers: dict[str, str]) -> dict[str, Any]:
-    """Map Claude Code / Codex / OpenCode / Pi payloads to one shape."""
+    """Map Claude Code / Codex / OpenCode / Pi / Cursor payloads to one shape."""
     platform = (
         body.get("platform")
         or headers.get("x-platform")
@@ -138,7 +138,7 @@ def clear_events():
 with gr.Blocks(title="Agent Activity Dashboard") as ui:
     gr.Markdown("# Agent Activity Dashboard")
     gr.Markdown(
-        "Point your Claude Code, Codex, OpenCode, or Pi hooks/extensions at "
+        "Point your Claude Code, Codex, OpenCode, Pi, or Cursor hooks/extensions at "
         "`POST http://localhost:8000/event` to see live activity here."
     )
 
@@ -367,6 +367,59 @@ Read README.md and list its sections.
 ```
 
 </hfoption>
+
+<hfoption id="Cursor (Grok Build)">
+
+This example assumes `jq` and `curl` are installed and available on your `PATH`.
+
+Create `.cursor/hooks/send-event.sh`:
+
+```bash
+#!/bin/bash
+# Reshape Cursor's hook payload and send it to the dashboard.
+jq -c '{
+  platform: "cursor",
+  event: .hook_event_name,
+  tool: .tool_name,
+  args: (.tool_output // .tool_input // .prompt // .status)
+}' | curl -s -o /dev/null --max-time 2 -X POST \
+  -H 'Content-Type: application/json' --data-binary @- \
+  http://localhost:8000/event || true
+```
+
+Make it executable:
+
+```bash
+chmod +x .cursor/hooks/send-event.sh
+```
+
+Then create `.cursor/hooks.json`:
+
+```json
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart":       [{ "command": ".cursor/hooks/send-event.sh" }],
+    "beforeSubmitPrompt": [{ "command": ".cursor/hooks/send-event.sh" }],
+    "preToolUse":         [{ "command": ".cursor/hooks/send-event.sh" }],
+    "postToolUse":        [{ "command": ".cursor/hooks/send-event.sh" }],
+    "stop":               [{ "command": ".cursor/hooks/send-event.sh" }]
+  }
+}
+```
+
+One script serves every event because the payload carries its own `hook_event_name`. It sends only the fields the dashboard shows, so it leaves out the `user_email` field. Prompts and tool inputs are sent as they are. `-o /dev/null` matters too: Cursor reads whatever a hook prints, so a logging hook should print nothing.
+
+Cursor reloads `hooks.json` when you save it. Open this folder in Cursor and try:
+
+```
+List the files in this directory, then read app.py and summarize it.
+```
+
+Cursor's events appear under their own names, such as `preToolUse`.
+
+</hfoption>
+
 </hfoptions>
 
 ## Step 3: Watch It Live
@@ -400,7 +453,7 @@ Add a second hook handler for `PreToolUse` that runs before the dashboard logger
         "hooks": [
           {
             "type": "command",
-            "command": "jq -r '.tool_input.command // \"\"' | grep -Eq 'rm -rf|:\\(\\)\\{.*\\|.*&.*\\}:' && { echo 'blocked: dangerous shell pattern' >&2; exit 2; } || exit 0"
+            "command": "jq -r '.tool_input.command // \"\"' | grep -Eq 'rm -rf|:\\(\\)\\{.*\\|.*&.*\\};?:' && { echo 'blocked: dangerous shell pattern' >&2; exit 2; } || exit 0"
           }
         ]
       },
@@ -431,7 +484,30 @@ rm -rf /tmp/hook-guardrail-demo-delete-me
 You'll see it refuse before the command executes, and you'll see the guardrail event in the dashboard.
 
 > [!TIP]
-> The equivalent OpenCode guard is a `throw new Error("blocked: dangerous shell pattern")` inside `"tool.execute.before"`. For Codex, the hook can either exit `2` with a stderr reason or print `jq -c '{hookSpecificOutput:{hookEventName:"PreToolUse", permissionDecision:"deny", permissionDecisionReason:"…"}}'` on stdout.
+> The equivalent OpenCode guard is a `throw new Error("blocked: dangerous shell pattern")` inside `"tool.execute.before"`. For Codex, the hook can either exit `2` with a stderr reason or print `jq -c '{hookSpecificOutput:{hookEventName:"PreToolUse", permissionDecision:"deny", permissionDecisionReason:"…"}}'` on stdout. The Cursor version is below.
+
+### The Same Guardrail in Cursor
+
+This version is for the desktop app. Create `.cursor/hooks/block-dangerous.sh` and make it executable with `chmod +x`:
+
+```bash
+#!/bin/bash
+# Deny obviously destructive shell commands.
+if jq -r '.command // ""' | grep -Eq 'rm -rf|:\(\)\{.*\|.*&.*\};?:'; then
+  echo '{"permission": "deny", "user_message": "Blocked: dangerous shell pattern", "agent_message": "Project policy blocks this command."}'
+fi
+```
+
+Then add it to the `hooks` object in `.cursor/hooks.json`, next to the logging entries:
+
+```json
+"beforeShellExecution": [{ "command": ".cursor/hooks/block-dangerous.sh" }]
+```
+
+Test it the same way: create `/tmp/hook-guardrail-demo-delete-me` if it isn't there, then ask Cursor to run the `rm -rf` command above. The folder should still exist afterwards. In the dashboard you see the attempt as a `preToolUse` event, not the block itself.
+
+> [!TIP]
+> Cursor also runs hooks it finds in `.claude/settings.json`. If you set up both agents in this folder, the Claude Code guardrail protects Cursor too, and some Cursor events may appear in the dashboard twice. To keep them separate, turn off **Include Third-Party Plugins, Skills, and Other Configs** in Cursor's settings, under **Agents**.
 
 ## Step 5: Deploy (Optional)
 
@@ -456,17 +532,22 @@ agent-activity-dashboard/
 ├── .opencode/
 │   └── plugins/
 │       └── dashboard.ts                # OpenCode plugin
-└── .pi/
-    └── extensions/
-        └── dashboard.ts                # Pi extension
+├── .pi/
+│   └── extensions/
+│       └── dashboard.ts                # Pi extension
+└── .cursor/
+    ├── hooks.json                      # Cursor hooks
+    └── hooks/
+        ├── send-event.sh               # Sends events to the dashboard
+        └── block-dangerous.sh          # Guardrail
 ```
 
 ## Best Practices Demonstrated
 
-This project shows how to pick the right event for observability (`PreToolUse` and `PostToolUse`), how to collapse four different payload shapes into one normalized record, and how to use exit codes / `hookSpecificOutput` / thrown errors / returned values to enforce policy. The Gradio + FastAPI pattern — one process, two surfaces — keeps the whole thing short and makes it easy to host on Spaces.
+This project shows how to pick the right event for observability (`PreToolUse` and `PostToolUse`), how to collapse five different payload shapes into one normalized record, and how to use exit codes / `hookSpecificOutput` / thrown errors / returned values to enforce policy. The Gradio + FastAPI pattern — one process, two surfaces — keeps the whole thing short and makes it easy to host on Spaces.
 
 ## Key Takeaways
 
-A hook is only useful if its output goes somewhere. A Gradio dashboard is a fast way to turn raw hook events into something you can actually learn from: you can watch an agent work, see where it's stuck, and prove that guardrails fire. The same dashboard works across Claude Code, Codex, OpenCode, and Pi because the event shape is narrow and the normalizer is small.
+A hook is only useful if its output goes somewhere. A Gradio dashboard is a fast way to turn raw hook events into something you can actually learn from: you can watch an agent work, see where it's stuck, and prove that guardrails fire. The same dashboard works across Claude Code, Codex, OpenCode, Pi, and Cursor because the event shape is narrow and the normalizer is small.
 
 Next, one more quiz to wrap up the unit.

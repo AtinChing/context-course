@@ -35,7 +35,7 @@ This is the shared mental model. The platforms in this course map onto these mom
 <hfoptions id="tool">
 <hfoption id="Claude Code">
 
-Claude Code has the richest event set of the four platforms. Every event uses `PascalCase` and is configured in `.claude/settings.json` (or inside a plugin's `hooks/hooks.json`).
+Claude Code has the richest event set of the five platforms. Every event uses `PascalCase` and is configured in `.claude/settings.json` (or inside a plugin's `hooks/hooks.json`).
 
 **Core lifecycle events:**
 - `SessionStart` — New session begins (fresh, resume, or compaction continuation).
@@ -130,6 +130,46 @@ Pi hooks live inside TS/JS extensions in `.pi/extensions/` or `~/.pi/agent/exten
 Pi doesn't use a JSON hook file. You register handlers in code with `pi.on("event_name", handler)` and ship them in an extension or Pi package.
 
 </hfoption>
+
+<hfoption id="Cursor (Grok Build)">
+
+Cursor events use `camelCase` and are configured in `.cursor/hooks.json` (project) or `~/.cursor/hooks.json` (user):
+
+```json
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      { "command": ".cursor/hooks/check.sh", "matcher": "Shell|Write" }
+    ]
+  }
+}
+```
+
+**Session and turn events:**
+- `sessionStart`, `sessionEnd` — Conversation begins or ends.
+- `beforeSubmitPrompt` — User submitted a prompt, before it is sent.
+- `afterAgentResponse`, `afterAgentThought` — The agent finished a message or a thinking block.
+- `preCompact` — Context compaction about to happen.
+- `stop` — Turn finished.
+
+**Tool events:**
+- `preToolUse`, `postToolUse`, `postToolUseFailure` — Around every tool call.
+- `beforeShellExecution`, `afterShellExecution` — Around shell commands only.
+- `beforeMCPExecution`, `afterMCPExecution` — Around MCP tool calls only.
+- `beforeReadFile`, `afterFileEdit` — Before the agent reads a file, after it edits one.
+- `subagentStart`, `subagentStop` — A subagent starts or finishes.
+
+**Editor events:**
+- `beforeTabFileRead`, `afterTabFileEdit` — Around inline Tab completions.
+- `workspaceOpen` — A project folder was opened.
+
+A `matcher` is a regex. For tool events it runs against the tool name: the shell tool is `Shell`, and both new files and edits are `Write`. For `beforeShellExecution` it runs against the command text itself.
+
+Project hooks run from the project root, which is why the path above starts with `.cursor/`. The `grok` terminal app has its own hooks in `.grok/hooks/*.json`, and you must trust a project with `/hooks-trust` before they run. It uses `PascalCase` event names, sends fields such as `toolName` and `toolInput`, and blocks with `{"decision": "deny"}`. A hook written for the desktop app needs changes to work there.
+
+</hfoption>
+
 </hfoptions>
 
 ## Event Input: What Your Hook Receives
@@ -216,6 +256,29 @@ pi.on("tool_result", async (event, ctx) => {
 For nested async work inside a handler, use `ctx.signal` so Esc can cancel the extension's own `fetch()` calls or other abort-aware work.
 
 </hfoption>
+
+<hfoption id="Cursor (Grok Build)">
+
+Command hooks receive JSON on stdin. Common fields:
+
+```json
+{
+  "conversation_id": "...",
+  "generation_id": "...",
+  "model": "grok-4.7",
+  "hook_event_name": "preToolUse",
+  "workspace_roots": ["/path/to/project"],
+  "transcript_path": "/path/to/transcript",
+  "user_email": "you@example.com"
+}
+```
+
+`preToolUse` and `postToolUse` add `tool_name`, `tool_input`, and `tool_use_id`, and `postToolUse` also has `tool_output`. `beforeShellExecution` puts the command in a top-level `command` field instead of inside `tool_input`. `beforeSubmitPrompt` adds `prompt`, and `stop` adds `status`. The project root is also available as an environment variable `CURSOR_PROJECT_DIR`.
+
+The payload includes the signed-in user's email address, so pick out the fields you need before sending it anywhere.
+
+</hfoption>
+
 </hfoptions>
 
 ## How Hooks Influence the Agent
@@ -306,21 +369,45 @@ pi.on("before_agent_start", async (event) => ({
 ```
 
 </hfoption>
+
+<hfoption id="Cursor (Grok Build)">
+
+**Exit codes:**
+- `0` — success. Cursor reads any JSON the hook printed.
+- `2` — block the action.
+- Any other code — the hook failed. Cursor logs the failure and lets the action continue. Set `"failClosed": true` on a hook to block instead.
+
+**JSON on stdout** for finer control:
+
+```json
+{
+  "permission": "deny",
+  "user_message": "No network access in this project",
+  "agent_message": "Network commands are blocked here. Work with the local files instead."
+}
+```
+
+`user_message` is shown to you, and `agent_message` goes to the agent so it can try something else. `preToolUse` can also return `updated_input` to rewrite the tool call. `sessionStart` and `postToolUse` can return `additional_context` to add text to the conversation. `stop` can return `followup_message` to send the agent another prompt.
+
+Print only valid JSON, or nothing at all. If a hook that decides permissions prints something else, Cursor blocks the action.
+
+</hfoption>
+
 </hfoptions>
 
 ## Choosing the Right Event
 
 A quick reference for common goals:
 
-- **Log every tool call** → `PreToolUse` / `tool.execute.before` / `tool_call`.
-- **Run a linter after an edit** → `PostToolUse` (match `Edit|Write`) / `tool.execute.after` / `tool_result`.
-- **Block dangerous commands** → `PreToolUse` with exit code `2`, a thrown error, or `tool_call` with `{ block: true }`.
-- **Inject repo context on each turn** → `UserPromptSubmit` with `additionalContext` (Claude Code / Codex), the `event` callback on `message.updated` (OpenCode), or `before_agent_start` (Pi).
-- **Persist conversation state** → `Stop` / `SessionEnd`, `session.idle` on OpenCode, or `agent_end` / `session_shutdown` on Pi.
-- **Add environment variables to shells** → `shell.env` (OpenCode), or mutate `tool_call` / wrap user bash handling in an extension on Pi.
+- **Log every tool call** → `PreToolUse` / `tool.execute.before` / `tool_call` / `preToolUse`.
+- **Run a linter after an edit** → `PostToolUse` (match `Edit|Write`) / `tool.execute.after` / `tool_result` / `afterFileEdit` (Cursor).
+- **Block dangerous commands** → `PreToolUse` with exit code `2`, a thrown error, `tool_call` with `{ block: true }`, or `beforeShellExecution` with `"permission": "deny"` (Cursor).
+- **Inject repo context on each turn** → `UserPromptSubmit` with `additionalContext` (Claude Code / Codex), the `event` callback on `message.updated` (OpenCode), or `before_agent_start` (Pi). Cursor's `beforeSubmitPrompt` can block a prompt but not add to it, so use `additional_context` from `sessionStart`, which runs once per conversation.
+- **Persist conversation state** → `Stop` / `SessionEnd`, `session.idle` on OpenCode, `agent_end` / `session_shutdown` on Pi, or `stop` / `sessionEnd` on Cursor.
+- **Add environment variables to shells** → `shell.env` (OpenCode), rewrite the command with `updated_input` from `preToolUse` (Cursor), or mutate `tool_call` / wrap user bash handling in an extension on Pi.
 
 ## Key Takeaways
 
-The platforms expose the same underlying lifecycle with different vocabulary and different levels of granularity. Claude Code has the richest event set and supports four handler types. Codex has a smaller, tightly focused set behind a feature flag. OpenCode folds hooks into its plugin system as typed function keys rather than a JSON config. Pi uses extension events such as `before_agent_start`, `tool_call`, and `tool_result`. Once you pick an event for the goal at hand, the rest of the work is the same across them.
+The platforms expose the same underlying lifecycle with different vocabulary and different levels of granularity. Claude Code has the richest event set and supports four handler types. Codex has a smaller, tightly focused set behind a feature flag. OpenCode folds hooks into its plugin system as typed function keys rather than a JSON config. Pi uses extension events such as `before_agent_start`, `tool_call`, and `tool_result`. Cursor uses `camelCase` JSON events, with separate ones for shell commands, MCP calls, and file edits. Once you pick an event for the goal at hand, the rest of the work is the same across them.
 
 Next, a quick quiz before we wire these events into a live Gradio dashboard.

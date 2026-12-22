@@ -376,6 +376,24 @@ Open `pi`, then use `/mcp` if you want to verify the server and its tools before
 
 </hfoption>
 
+<hfoption id="Cursor (Grok Build)">
+
+Add the deployed server to `.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "text-processor": {
+      "url": "https://YOUR-USERNAME-text-processor-mcp.hf.space/gradio_api/mcp/"
+    }
+  }
+}
+```
+
+Open **Customize** in the sidebar and check that `text-processor` is on before you prompt.
+
+</hfoption>
+
 </hfoptions>
 
 ### Step 4: Test with Your Agent

@@ -18,6 +18,7 @@ The **host** is the environment where a code agent runs. Examples:
 - Claude Code (CLI tool)
 - Codex (OpenAI's code agent)
 - OpenCode (open source agent)
+- Cursor (code editor with a built-in agent, now called Grok Build)
 - A custom Python script using an AI SDK
 
 The host manages the MCP client connection and presents results to the user. The host doesn't implement MCP itself—it delegates protocol handling to the client.
@@ -163,6 +164,23 @@ pi install npm:pi-mcp-adapter
 
 </hfoption>
 
+<hfoption id="Cursor (Grok Build)">
+
+Add the server to `.cursor/mcp.json` in your project:
+
+```json
+{
+  "mcpServers": {
+    "my-server": {
+      "command": "python",
+      "args": ["/path/to/server.py"]
+    }
+  }
+}
+```
+
+</hfoption>
+
 </hfoptions>
 
 ### Streamable HTTP Transport
@@ -228,6 +246,24 @@ Open `/mcp` inside Pi to inspect or connect to the server on demand.
 
 </hfoption>
 
+<hfoption id="Cursor (Grok Build)">
+
+Give the server a `url` instead of a `command` in `.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "hf-mcp-server": {
+      "url": "https://huggingface.co/mcp?login"
+    }
+  }
+}
+```
+
+If the server needs you to sign in, start the login from the **Customize** page.
+
+</hfoption>
+
 </hfoptions>
 
 | Aspect | Stdio | Streamable HTTP |
@@ -246,7 +282,7 @@ Here's how it all fits together:
 ```
 ┌─────────────────────────────────────────┐
 │         Code Agent (Host)               │
-│    (Claude Code, Codex, OpenCode)       │
+│  (Claude Code, Codex, OpenCode, Cursor) │
 └──────────┬──────────────────────────────┘
            │
            │ MCP Client

@@ -1,6 +1,6 @@
 # Plugin Anatomy
 
-What's inside a plugin depends on whether the platform is **manifest-first** or **code-first**. Claude Code and Codex use manifests plus root-level plugin components. OpenCode plugins are JavaScript/TypeScript modules loaded from local files or npm. Pi's closest equivalent is a package declared in `package.json` that can bundle skills, extensions, prompts, and themes.
+What's inside a plugin depends on whether the platform is **manifest-first** or **code-first**. Claude Code, Codex, and Cursor use manifests plus root-level plugin components. OpenCode plugins are JavaScript/TypeScript modules loaded from local files or npm. Pi's closest equivalent is a package declared in `package.json` that can bundle skills, extensions, prompts, and themes.
 
 <iframe
     src="https://context-course-plugin-bundle.static.hf.space"
@@ -282,10 +282,72 @@ my-pi-package/
 - If you want MCP-backed tools, pair the package with `pi-mcp-adapter` and a `.mcp.json` file
 
 </hfoption>
+
+<hfoption id="Cursor (Grok Build)">
+
+### Cursor Plugin Structure
+
+Cursor plugins are also manifest-first. The manifest lives in `.cursor-plugin/plugin.json`, and the components stay at the plugin root.
+
+```
+my-cursor-plugin/
+├── .cursor-plugin/
+│   └── plugin.json             # Plugin manifest
+├── skills/                     # Collection of skills
+│   ├── analyze-text/
+│   │   └── SKILL.md
+│   └── extract-keywords/
+│       └── SKILL.md
+├── rules/                      # Cursor rules, .mdc files (optional)
+├── agents/                     # Custom subagents (optional)
+├── commands/                   # Slash commands (optional)
+├── hooks/                      # Hook configuration (optional)
+│   └── hooks.json
+├── mcp.json                    # MCP server configuration, no leading dot
+└── README.md
+```
+
+**plugin.json** (in `.cursor-plugin/` directory):
+
+```json
+{
+  "name": "text-processor-plugin",
+  "version": "1.0.0",
+  "description": "Text analysis skills powered by the text-processor MCP server",
+  "author": {
+    "name": "Your Name"
+  }
+}
+```
+
+**Key Properties:**
+- `name` — Unique plugin identifier in lowercase kebab-case, the only required field
+- `version`, `description`, `author` — The same metadata as in Claude Code
+- `skills`, `rules`, `agents`, `commands`, `hooks`, `mcpServers` — Paths to components, needed only when they are not in the default locations above
+
+**MCP servers** go in `mcp.json` at the plugin root. Watch the name: Claude Code and Codex use `.mcp.json`, with a leading dot.
+
+```json
+{
+  "mcpServers": {
+    "text-processor": {
+      "url": "https://YOUR-USERNAME-text-processor-mcp.hf.space/gradio_api/mcp/"
+    }
+  }
+}
+```
+
+To share one MCP file between all three platforms, keep `.mcp.json` and add `"mcpServers": "./.mcp.json"` to the Cursor manifest.
+
+> [!TIP]
+> Cursor also loads plugins that follow [Agent Plugins](https://agent-plugins.org), an open standard with a `plugin.json` at the plugin root. That format covers skills and MCP servers only. Use `.cursor-plugin/` when you also want rules, subagents, commands, or hooks.
+
+</hfoption>
+
 </hfoptions>
 
 ## Key Takeaways
 
-Claude Code and Codex use manifest-first plugin bundles: a `plugin.json` manifest alongside root-level components like `skills/`, `.mcp.json`, and integration files. OpenCode uses a code-first model: plugins are JS/TS modules loaded from `.opencode/plugins/` or npm, with skills and MCP configuration handled separately. Pi packages use `package.json` plus conventional directories such as `skills/` and `extensions/`.
+Claude Code, Codex, and Cursor use manifest-first plugin bundles: a `plugin.json` manifest alongside root-level components like `skills/`, an MCP config file, and integration files. OpenCode uses a code-first model: plugins are JS/TS modules loaded from `.opencode/plugins/` or npm, with skills and MCP configuration handled separately. Pi packages use `package.json` plus conventional directories such as `skills/` and `extensions/`.
 
 Next we'll build a plugin from scratch.

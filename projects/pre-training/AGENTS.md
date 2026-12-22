@@ -42,6 +42,7 @@ experiments.
 - Optional Claude Code-native assets live in `.claude/` plus `CLAUDE.md`.
 - Optional Codex-native assets live in `.codex/`.
 - Optional Pi Agent-native assets live in `.pi/`.
+- Optional Cursor-native assets live in `.cursor/`.
 - These secondary integrations must follow the same local-master, HF Jobs,
   Trackio, and `research/results.tsv` workflow as OpenCode.
 - Do not reintroduce hosted Autolab or Gastown-era control-plane state through

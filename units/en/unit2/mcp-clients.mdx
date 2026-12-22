@@ -1,6 +1,6 @@
 # Configuring Agents as MCP Clients
 
-Claude Code, Codex, and OpenCode are all MCP clients. Your job is to tell each one which servers to connect to and how.
+Claude Code, Codex, OpenCode, and Cursor are all MCP clients, and Pi becomes one with an adapter. Your job is to tell each one which servers to connect to and how.
 
 ## How Code Agents Act as MCP Clients
 
@@ -65,7 +65,7 @@ command = "npx"
 args = ["-y", "@modelcontextprotocol/server-github"]
 
 [mcp_servers.github.env]
-GITHUB_TOKEN = "ghp_xxxxx"
+GITHUB_PERSONAL_ACCESS_TOKEN = "ghp_xxxxx"
 ```
 
 </hfoption>
@@ -90,7 +90,7 @@ Edit `opencode.json` in your project root:
       "type": "local",
       "command": ["npx", "-y", "@modelcontextprotocol/server-github"],
       "environment": {
-        "GITHUB_TOKEN": "ghp_xxxxx"
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "ghp_xxxxx"
       }
     }
   }
@@ -125,11 +125,52 @@ Then add servers to `.mcp.json` (project) or `~/.config/mcp/mcp.json` (shared us
       "command": "npx",
       "args": ["-y", "@modelcontextprotocol/server-github"],
       "env": {
-        "GITHUB_TOKEN": "ghp_xxxxx"
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "ghp_xxxxx"
       }
     }
   }
 }
+```
+
+</hfoption>
+
+<hfoption id="Cursor (Grok Build)">
+
+Create `.cursor/mcp.json` in your project root:
+
+```json
+{
+  "mcpServers": {
+    "calculator": {
+      "command": "python",
+      "args": ["/path/to/server.py"]
+    },
+    "my-api": {
+      "url": "https://api.example.com/mcp"
+    },
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "${env:GITHUB_TOKEN}"
+      }
+    }
+  }
+}
+```
+
+A server with a `command` runs locally over stdio, and a server with a `url` is remote. `${env:GITHUB_TOKEN}` reads the token from your environment, so you can commit this file without committing the secret.
+
+The desktop app doesn't see variables or virtual environments you set up in one terminal window. Set tokens in your shell profile, such as `~/.zshrc`. If a server's packages live in a virtual environment, use that environment's Python as the `command`, for example `/path/to/venv/bin/python`. Restart Cursor after editing this file.
+
+**Terminal app:** `grok` also reads `.cursor/mcp.json`, and it has its own command for adding servers:
+
+```bash
+# Local server
+grok mcp add calculator -- python /path/to/server.py
+
+# Remote server
+grok mcp add --transport http my-api https://api.example.com/mcp
 ```
 
 </hfoption>
@@ -209,6 +250,27 @@ Use `/mcp` for the interactive panel, `/mcp tools` to list discovered tools, and
 
 </hfoption>
 
+<hfoption id="Cursor (Grok Build)">
+
+In the desktop app, open **Customize** in the sidebar to see your servers, switch them on or off, and sign in to the ones that need it. By default, Cursor asks for approval before it runs an MCP tool.
+
+In the terminal:
+
+```bash
+# List configured servers
+grok mcp list
+
+# Diagnose config and connection problems
+grok mcp doctor <name>
+
+# Remove a server
+grok mcp remove <name>
+```
+
+With the older `cursor-agent` command, approve a new server once with `cursor-agent mcp enable <name>`. Then `cursor-agent mcp list` shows whether it connected, and `cursor-agent mcp list-tools <name>` shows what it offers.
+
+</hfoption>
+
 </hfoptions>
 
 ## Configuration Scopes
@@ -268,11 +330,22 @@ Project files override user-global files. Prefer `.mcp.json` for repo-shared con
 
 </hfoption>
 
+<hfoption id="Cursor (Grok Build)">
+
+Cursor supports two scopes:
+
+- **Project** — `.cursor/mcp.json` in the project root, shared with your team through version control
+- **Global** — `~/.cursor/mcp.json`, available in every project you open
+
+Servers you add with `grok mcp add` are stored separately, in `~/.grok/config.toml`. Pass `--scope project` to write them to `.grok/config.toml` in the current directory instead.
+
+</hfoption>
+
 </hfoptions>
 
 ## Transport Types
 
-All three agents support two primary transports:
+All of these agents support two primary transports:
 
 - **Stdio** — Local subprocess communication via stdin/stdout. Best for development servers and tools that need direct system access.
 - **Streamable HTTP** — Remote connections over HTTP. The current standard for cloud-deployed servers. Works across the internet and through firewalls.
@@ -329,6 +402,22 @@ url = "https://huggingface.co/mcp?login"
   }
 }
 ```
+
+</hfoption>
+
+<hfoption id="Cursor (Grok Build)">
+
+```json
+{
+  "mcpServers": {
+    "hf-mcp": {
+      "url": "https://huggingface.co/mcp?login"
+    }
+  }
+}
+```
+
+Add this to `~/.cursor/mcp.json` to have it in every project, then sign in from the **Customize** page.
 
 </hfoption>
 
@@ -404,6 +493,23 @@ url = "https://username-reviewer.hf.space/mcp"
 
 </hfoption>
 
+<hfoption id="Cursor (Grok Build)">
+
+```json
+{
+  "mcpServers": {
+    "sentiment-analyzer": {
+      "url": "https://username-sentiment.hf.space/mcp"
+    },
+    "code-reviewer": {
+      "url": "https://username-reviewer.hf.space/mcp"
+    }
+  }
+}
+```
+
+</hfoption>
+
 </hfoptions>
 
 Remote servers via Streamable HTTP don't require restarting your agent, work across the internet and firewalls, can be updated independently, and support optional authentication via headers.
@@ -459,6 +565,21 @@ cat .pi/mcp.json
 
 </hfoption>
 
+<hfoption id="Cursor (Grok Build)">
+
+In the desktop app, check that the server is listed and switched on under **Customize**. For connection errors, open the **Output** panel and choose **MCP Logs** from the dropdown.
+
+Then check the config files Cursor reads:
+
+```bash
+cat .cursor/mcp.json
+cat ~/.cursor/mcp.json
+```
+
+In the terminal app, run `grok mcp doctor <server-name>`.
+
+</hfoption>
+
 </hfoptions>
 
 **2. Test the server manually:**
@@ -491,6 +612,6 @@ Use environment variables for API keys and secrets, absolute paths for local ser
 
 ## Key Takeaways
 
-Claude Code uses `claude mcp add`, Codex uses `codex mcp add` or `config.toml`, OpenCode uses `opencode.json`, and Pi commonly uses `pi-mcp-adapter` plus `.mcp.json`. The pattern is the same: name a server, pick a transport, and point it at a command (stdio) or URL (Streamable HTTP). Keep secrets in environment variables and test servers locally before debugging client config.
+Claude Code uses `claude mcp add`, Codex uses `codex mcp add` or `config.toml`, OpenCode uses `opencode.json`, Pi commonly uses `pi-mcp-adapter` plus `.mcp.json`, and Cursor uses `.cursor/mcp.json`. The pattern is the same: name a server, pick a transport, and point it at a command (stdio) or URL (Streamable HTTP). Keep secrets in environment variables and test servers locally before debugging client config.
 
 Next we'll look at Gradio's MCP integration in depth.
