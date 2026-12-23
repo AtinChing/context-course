@@ -163,7 +163,9 @@ A server with a `command` runs locally over stdio, and a server with a `url` is 
 
 The desktop app doesn't see variables or virtual environments you set up in one terminal window. Set tokens in your shell profile, such as `~/.zshrc`. If a server's packages live in a virtual environment, use that environment's Python as the `command`, for example `/path/to/venv/bin/python`. Restart Cursor after editing this file.
 
-**Terminal app:** `grok` also reads `.cursor/mcp.json`, and it has its own command for adding servers:
+Servers from a project's `.cursor/mcp.json` start switched off. Open the command palette (`Cmd+Shift+P` or `Ctrl+Shift+P`), run **Open MCPs**, click each server, and turn on its switch.
+
+**Terminal app:** `grok` reads `.cursor/mcp.json` too, once you trust the folder. It also has its own command for adding servers:
 
 ```bash
 # Local server
@@ -252,7 +254,7 @@ Use `/mcp` for the interactive panel, `/mcp tools` to list discovered tools, and
 
 <hfoption id="Cursor (Grok Build)">
 
-In the desktop app, open **Customize** in the sidebar to see your servers, switch them on or off, and sign in to the ones that need it. By default, Cursor asks for approval before it runs an MCP tool.
+In the desktop app, run **Open MCPs** from the command palette to see your servers. Click one to switch it on or off, reload it, or sign in. By default, Cursor asks for approval before it runs an MCP tool.
 
 In the terminal:
 
@@ -267,7 +269,7 @@ grok mcp doctor <name>
 grok mcp remove <name>
 ```
 
-With the older `cursor-agent` command, approve a new server once with `cursor-agent mcp enable <name>`. Then `cursor-agent mcp list` shows whether it connected, and `cursor-agent mcp list-tools <name>` shows what it offers.
+If `grok mcp doctor` says the folder is untrusted, run `grok --trust mcp doctor <name>` once. `grok` remembers your answer for that project.
 
 </hfoption>
 
@@ -417,7 +419,7 @@ url = "https://huggingface.co/mcp?login"
 }
 ```
 
-Add this to `~/.cursor/mcp.json` to have it in every project, then sign in from the **Customize** page.
+Add this to `~/.cursor/mcp.json` to have it in every project. Then run **Open MCPs** from the command palette, check that the server is on, and select **Sign In**.
 
 </hfoption>
 
@@ -567,7 +569,7 @@ cat .pi/mcp.json
 
 <hfoption id="Cursor (Grok Build)">
 
-In the desktop app, check that the server is listed and switched on under **Customize**. For connection errors, open the **Output** panel and choose **MCP Logs** from the dropdown.
+In the desktop app, run **Open MCPs** from the command palette and check that the server is listed and switched on. A project's servers start switched off. For connection errors, open the **Output** panel and choose **MCP Logs** from the dropdown.
 
 Then check the config files Cursor reads:
 

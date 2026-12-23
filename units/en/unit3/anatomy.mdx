@@ -337,7 +337,7 @@ my-cursor-plugin/
 }
 ```
 
-To share one MCP file between all three platforms, keep `.mcp.json` and add `"mcpServers": "./.mcp.json"` to the Cursor manifest.
+To share one MCP file between all three platforms, keep `.mcp.json` and add `"mcpServers": "./.mcp.json"` to the Cursor manifest. The `grok` terminal app needs this setup too, because it only looks for `.mcp.json`.
 
 > [!TIP]
 > Cursor also loads plugins that follow [Agent Plugins](https://agent-plugins.org), an open standard with a `plugin.json` at the plugin root. That format covers skills and MCP servers only. Use `.cursor-plugin/` when you also want rules, subagents, commands, or hooks.

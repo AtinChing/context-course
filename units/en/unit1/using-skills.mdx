@@ -71,7 +71,7 @@ Pi scans the Pi-specific paths plus the shared `.agents/skills/` tree, so the sa
 
 Cursor also loads skills from `.claude/skills/` and `.codex/skills/`, so skills you already wrote for those agents work without copying them. The `name` in the frontmatter must match the folder name.
 
-The `grok` terminal app has its own folders, `.grok/skills/` and `~/.grok/skills/`. To use one copy of a skill in both apps, put it in `~/.agents/skills/`, which both of them read.
+The `grok` terminal app reads all four folders and `.claude/skills/`, but not `.codex/skills/`. It also has its own folders, `.grok/skills/` and `~/.grok/skills/`.
 
 </hfoption>
 
@@ -177,13 +177,9 @@ Cursor reads the shared `.agents/skills/` folder that `hf skills add` creates, s
 hf skills add
 ```
 
-Open **Customize** in the sidebar and look under **Skills** to confirm that `hf-cli` is listed.
+Open the command palette (`Cmd+Shift+P` or `Ctrl+Shift+P`), run **Open Skills**, and check that `hf-cli` is listed.
 
-If you use the `grok` terminal app, install at user level instead, because `~/.agents/skills/` is the shared folder it looks in:
-
-```bash
-hf skills add --global
-```
+The `grok` terminal app reads the same folder. Run `grok --trust inspect` in the project to see the skills it found.
 
 </hfoption>
 

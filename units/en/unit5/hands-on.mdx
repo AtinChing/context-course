@@ -418,6 +418,8 @@ List the files in this directory, then read app.py and summarize it.
 
 Cursor's events appear under their own names, such as `preToolUse`.
 
+The same files work in the `grok` terminal app once you set `cursor_hook_entries = true` under `[features]` in `~/.grok/config.toml`.
+
 </hfoption>
 
 </hfoptions>
@@ -488,7 +490,7 @@ You'll see it refuse before the command executes, and you'll see the guardrail e
 
 ### The Same Guardrail in Cursor
 
-This version is for the desktop app. Create `.cursor/hooks/block-dangerous.sh` and make it executable with `chmod +x`:
+Create `.cursor/hooks/block-dangerous.sh` and make it executable with `chmod +x`:
 
 ```bash
 #!/bin/bash
@@ -505,6 +507,8 @@ Then add it to the `hooks` object in `.cursor/hooks.json`, next to the logging e
 ```
 
 Test it the same way: create `/tmp/hook-guardrail-demo-delete-me` if it isn't there, then ask Cursor to run the `rm -rf` command above. The folder should still exist afterwards. In the dashboard you see the attempt as a `preToolUse` event, not the block itself.
+
+This protects the `grok` terminal app only while `cursor_hook_entries` is on. Without that setting, `grok` skips the hook and deletes the folder.
 
 > [!TIP]
 > Cursor also runs hooks it finds in `.claude/settings.json`. If you set up both agents in this folder, the Claude Code guardrail protects Cursor too, and some Cursor events may appear in the dashboard twice. To keep them separate, turn off **Include Third-Party Plugins, Skills, and Other Configs** in Cursor's settings, under **Agents**.

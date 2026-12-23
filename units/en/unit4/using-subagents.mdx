@@ -481,7 +481,7 @@ Define your own in `.cursor/agents/*.md` (project) or `~/.cursor/agents/*.md` (u
 
 ```markdown
 ---
-name: security-reviewer
+name: security-auditor
 description: Security-focused code reviewer. Use when code touches auth, payments, or user data.
 model: inherit
 readonly: true
@@ -503,8 +503,8 @@ Unlike Claude Code, there is no `tools` list. A subagent gets the main agent's t
 Invoke one by name with `/`, or mention it in a sentence:
 
 ```text
-/security-reviewer check the payment module
-Have the security-reviewer subagent check the payment module.
+/security-auditor check the payment module
+Have the security-auditor subagent check the payment module.
 ```
 
 Cursor also loads agents from `.claude/agents/`, so you can reuse ones you already have. If the same name exists in both places, the `.cursor/` version wins. The `grok` terminal app reads `.cursor/agents/` as well, and has its own folder, `.grok/agents/`.
@@ -516,7 +516,7 @@ Put standing rules about delegation in `AGENTS.md` at the project root:
 ```markdown
 # Project Guidelines
 
-- For changes under auth/ or payments/, use the security-reviewer subagent before committing.
+- For changes under auth/ or payments/, use the security-auditor subagent before committing.
 - For research across 10+ files, use a separate subagent for each subsystem.
 ```
 
@@ -639,12 +639,12 @@ With the official example extension, this is usually modeled as parallel tasks t
 
 <hfoption id="Cursor (Grok Build)">
 
-With a read-only `security-reviewer` and `performance-reviewer` in `.cursor/agents/`:
+With a read-only `security-auditor` and `performance-reviewer` in `.cursor/agents/`:
 
 ```text
 Review the payment system with two subagents running in parallel.
 
-/security-reviewer Find SQL injection, token leakage, privilege escalation, and unsafe secrets handling.
+/security-auditor Find SQL injection, token leakage, privilege escalation, and unsafe secrets handling.
 /performance-reviewer Find slow queries, N+1 patterns, and missing caches.
 
 Wait for both, then combine their findings into one report with risks and fixes.

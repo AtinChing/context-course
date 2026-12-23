@@ -303,11 +303,11 @@ You are a skilled developer. Your job is to:
 Focus on correctness and maintainability.
 ```
 
-Create `.cursor/agents/security-reviewer.md`:
+Create `.cursor/agents/security-auditor.md`. The other tabs call this agent `security-reviewer`, but `grok` has a built-in `security-review` agent and sometimes starts that one by mistake:
 
 ```markdown
 ---
-name: security-reviewer
+name: security-auditor
 description: Reviews code for vulnerabilities. Use before merging.
 readonly: true
 ---
@@ -444,7 +444,7 @@ For feature work, prefer a research -> implement -> verify flow.
 
 - Start by using the `researcher` subagent to map the affected code paths and document current patterns.
 - Then hand the findings to the `implementer` subagent so one agent owns the change.
-- Before merge, run `security-reviewer` and `performance-reviewer` in parallel and wait for both.
+- Before merge, run `security-auditor` and `performance-reviewer` in parallel and wait for both.
 - Keep review agents read-only and report findings before committing.
 ```
 
@@ -509,7 +509,7 @@ I want to add OAuth2 authentication.
 
 First use /researcher to map our current auth system across 15+ files.
 Then use /implementer to add the OAuth2 integration based on those findings.
-Finally, run /security-reviewer and /performance-reviewer in parallel, wait for both, and summarize the risks before we merge.
+Finally, run /security-auditor and /performance-reviewer in parallel, wait for both, and summarize the risks before we merge.
 ```
 
 </hfoption>
@@ -692,6 +692,8 @@ Use `AGENTS.md` for delegation guidance. If you also want automated checks, use 
 ```
 
 Project hooks run from the project root, so paths are relative to it. The agent doesn't see the result of this hook. Look for errors in the **Hooks** output channel.
+
+The `grok` terminal app skips `.cursor/hooks.json` until you turn on a setting. Unit 5 shows which one.
 
 </hfoption>
 

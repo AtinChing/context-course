@@ -103,9 +103,15 @@ Cursor is a code editor with a built-in agent. In November 2026 it was renamed *
 curl -fsSL https://x.ai/cli/unified/install.sh | bash
 ```
 
-**Getting started**: Open a project folder in the desktop app and sign in, or run `grok` in any project directory. In the desktop app, the **Customize** page in the sidebar is where you see and switch on skills, MCP servers, plugins, subagents, and hooks.
+**Getting started**: Sign in to the desktop app and open a project with **File > Open Folder**, or run `grok` in any project directory.
 
-The Cursor tabs in this course are written for the desktop app and its `.cursor/` folder. The `grok` terminal app reads many of the same files, and the tabs point out the main differences. Hooks are the biggest one: the Unit 5 examples don't work in `grok`. If you already use the older `cursor-agent` command, it reads `.cursor/` too, but inside a git repository it only loads hooks and MCP servers from the top folder.
+The desktop app has two windows, the Agents Window and the editor. Use the editor for this course, because its lists include everything that belongs to the folder you opened. If you are in the Agents Window, open the command palette with `Cmd+Shift+P` (`Ctrl+Shift+P` on Windows and Linux) and run **Open IDE**.
+
+The command palette also takes you to the **Customize** page, where you see your skills, MCP servers, plugins, subagents, and hooks. Run **Open Skills**, **Open MCPs**, or **Open Plugins** to go straight to one list.
+
+The Cursor tabs in this course are written for the desktop app and its `.cursor/` folder. The `grok` terminal app reads most of those files too, and the tabs say what to change where it doesn't. The first time you start `grok` in a project, it asks whether you trust the folder. Until you say yes, it ignores the project's skills, MCP servers, hooks, and `AGENTS.md`.
+
+`grok` replaces Cursor's older terminal command, `cursor-agent`. If you still use that one, switch with `cursor-agent update --channel grok`.
 
 </hfoption>
 

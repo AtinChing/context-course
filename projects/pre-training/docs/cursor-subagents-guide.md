@@ -21,8 +21,8 @@ integration follows the same local workflow as OpenCode:
 - `.cursor/hooks.json` and `.cursor/hooks/protect-prepare.py`
   A desktop app hook that stops Cursor's file tools from changing or deleting
   `prepare.py`. It does not check shell commands, so the rule in `AGENTS.md`
-  still matters. The older `cursor-agent` command skips this hook here, because
-  it only loads hooks from the top folder of the git repository.
+  still matters. The `grok` terminal app doesn't run this hook, so that rule is
+  the only protection there.
 
 ## Recommended Start
 

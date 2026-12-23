@@ -166,7 +166,16 @@ Cursor events use `camelCase` and are configured in `.cursor/hooks.json` (projec
 
 A `matcher` is a regex. For tool events it runs against the tool name: the shell tool is `Shell`, and both new files and edits are `Write`. For `beforeShellExecution` it runs against the command text itself.
 
-Project hooks run from the project root, which is why the path above starts with `.cursor/`. The `grok` terminal app has its own hooks in `.grok/hooks/*.json`, and you must trust a project with `/hooks-trust` before they run. It uses `PascalCase` event names, sends fields such as `toolName` and `toolInput`, and blocks with `{"decision": "deny"}`. A hook written for the desktop app needs changes to work there.
+Project hooks run from the project root, which is why the path above starts with `.cursor/`.
+
+The `grok` terminal app skips the hooks in `.cursor/hooks.json` until you turn them on in `~/.grok/config.toml`:
+
+```toml
+[features]
+cursor_hook_entries = true
+```
+
+Start a new `grok` session afterwards. One difference remains: `grok` runs `preToolUse` hooks before shell commands only, so a `preToolUse` hook that guards file edits does nothing there.
 
 </hfoption>
 

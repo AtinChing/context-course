@@ -327,13 +327,13 @@ Use `/reload` inside Pi after editing local package files or `.mcp.json`.
 
 ### Installing Plugins in Cursor
 
-Cursor installs plugins from its marketplace or from a local folder. You manage both on the **Customize** page in the sidebar.
+Cursor installs plugins from its marketplace or from a local folder. Both show up on the **Customize** page.
 
 #### From the marketplace
 
-1. Open **Customize** and search for a plugin, or browse [cursor.com/marketplace](https://cursor.com/marketplace).
-2. Select **Install**.
-3. Choose whether to install it for this project or for all your projects.
+1. Open the command palette (`Cmd+Shift+P` or `Ctrl+Shift+P`), run **Open Plugins**, and select **Browse Marketplace**. You can also browse [cursor.com/marketplace](https://cursor.com/marketplace).
+2. Open a plugin's page and select **Add to Grok Build**.
+3. Choose **Add for Myself** to have it in every project, or **Add to Project** for one project. Then select **Add Plugin**.
 
 Hugging Face publishes a plugin there: [cursor.com/marketplace/huggingface](https://cursor.com/marketplace/huggingface).
 
@@ -350,12 +350,14 @@ Cursor reads `.cursor-plugin/plugin.json`, loads skills from `skills/`, and star
 
 #### In the terminal app
 
-The `grok` terminal app keeps its own plugins in `.grok/plugins/` and `~/.grok/plugins/`, and does not read `~/.cursor/plugins/local/`. Manage them with:
+The `grok` terminal app does not read `~/.cursor/plugins/local/`. Install the plugin with its own command:
 
 ```bash
-grok plugin install /local/path/to/text-processor-plugin
+grok plugin install /local/path/to/text-processor-plugin --trust
 grok plugin list
 ```
+
+`--trust` is required, because a plugin can run code on your machine.
 
 ### Using Plugin Skills
 
@@ -368,7 +370,7 @@ What's the reading level of this README?
 
 ### Managing Installed Plugins
 
-Use **Customize** to see what a plugin added and to switch it on or off. To remove a local plugin, delete its folder from `~/.cursor/plugins/local/` and reload the window.
+Run **Open Plugins** and select a plugin to see the skills and MCP servers it added. To remove a local plugin, delete its folder from `~/.cursor/plugins/local/` and reload the window.
 
 </hfoption>
 
@@ -471,7 +473,7 @@ That covers servers you add to a project yourself. A server **inside a plugin** 
 }
 ```
 
-The value is set in the Cursor dashboard, under **Plugins → Configure**, so it never goes into the plugin's files. On a team, an admin sets it.
+The value is set in the Cursor dashboard, under **Plugins → Configure**, so it never goes into the plugin's files. On a team, an admin sets it. The `grok` terminal app skips that step and reads `${HF_TOKEN}` from your shell.
 
 </hfoption>
 
@@ -557,7 +559,7 @@ Check that the plugin is in the local plugins folder and has a valid manifest:
 cat ~/.cursor/plugins/local/my-plugin/.cursor-plugin/plugin.json
 ```
 
-Make sure it is a real folder, not a symlink to somewhere else, then run **Developer: Reload Window** and look for it in **Customize**.
+Make sure it is a real folder, not a symlink to somewhere else. Then run **Developer: Reload Window** from the command palette, followed by **Open Plugins**, and look for it in the list.
 
 </hfoption>
 
@@ -627,7 +629,9 @@ Check the file name first. Cursor looks for `mcp.json` at the plugin root. If yo
 }
 ```
 
-Then open the **Output** panel and choose **MCP Logs** to see why the server failed. A server from a plugin is listed as `plugin-<plugin-name>-<server-name>`, for example `plugin-text-processor-plugin-text-processor`.
+The `grok` terminal app only finds `.mcp.json`, so use that name if you want the plugin to work in both.
+
+Next, open the **Output** panel and choose **MCP Logs** to see why the server failed. A server from a plugin is listed as `plugin-<plugin-name>-<server-name>`, for example `plugin-text-processor-plugin-text-processor`.
 
 </hfoption>
 

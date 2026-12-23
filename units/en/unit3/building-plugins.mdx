@@ -586,7 +586,7 @@ cp -R /absolute/path/to/text-processor-plugin/. ~/.cursor/plugins/local/text-pro
 
 Copy it rather than symlinking it: Cursor skips links that point outside this folder.
 
-Restart Cursor, or run **Developer: Reload Window** from the command palette. Then open **Customize** and confirm that the three skills and the `text-processor` server are listed.
+Restart Cursor, or run **Developer: Reload Window** from the command palette. Then run **Open Plugins**, select `text-processor-plugin`, and confirm that its page lists the three skills and the `text-processor` server.
 
 Test conversationally:
 
@@ -595,6 +595,12 @@ Analyze the complexity of this paragraph for me
 ```
 
 After editing the plugin, run the `cp` command again and reload the window.
+
+For the `grok` terminal app, install the plugin with its own command instead:
+
+```bash
+grok plugin install /absolute/path/to/text-processor-plugin --trust
+```
 
 > [!NOTE]
 > On Cursor's Enterprise plan, local plugins are off until an admin allows them.
